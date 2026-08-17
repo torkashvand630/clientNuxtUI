@@ -1,0 +1,117 @@
+.dashBox {
+    background-color: var(--p-surface-300);
+    max-width: 100%;
+}
+
+.p-dark .dashBox {
+    background-color: var(--p-surface-900);
+}
+.p-dark.darkness .dashBox {
+    background-color: var(--p-surface-950);
+}
+
+.dashSideBar{
+    width: 300px;
+    height: 100%;
+    transition: width 0.3s;
+
+}
+.dashSideBarW0{
+    width: 0!important;
+
+
+    /*transition: width 3s, height 0.3s, background-color 2s, rotate 2s;*/
+}
+.dashSideBarW0 .p-menu{
+    min-width: 0!important;
+}
+
+@media (max-width: 1000px) {
+    .dashSideBar {
+        display: none;
+    }
+
+    .DrawerBtn {
+        display: block;
+    }
+    .toggleSideBar{
+        display: none!important;
+    }
+}
+
+@media (min-width: 1000px) {
+    .dashSideBar {
+        display: block;
+    }
+
+    .DrawerBtn {
+        display: none !important;
+    }
+    .toggleSideBar{
+        display: block;
+    }
+}
+
+.p-listbox-list {
+    list-style-type: none;
+    margin: 0;
+    padding: var(--p-listbox-list-padding);
+    outline: 0 none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--p-listbox-list-gap);
+}
+
+.p-listbox-option {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    padding: var(--p-listbox-option-padding);
+    border: 0 none;
+    border-radius: var(--p-listbox-option-border-radius);
+    color: var(--p-listbox-option-color);
+    transition: background var(--p-listbox-transition-duration), color var(--p-listbox-transition-duration), border-color var(--p-listbox-transition-duration), box-shadow var(--p-listbox-transition-duration), outline-color var(--p-listbox-transition-duration);
+}
+
+.p-select-label {
+    font-size: 14px !important;
+    padding-top: 5px !important;
+}
+
+.p-select {
+    height: 25px !important;
+    padding: 0;
+    line-height: 14px;
+    font-size: 10px;
+    margin: 0;
+}
+
+.p-datatable-tbody > tr > td {
+    padding: 8px !important;
+    text-align: center !important;
+}
+
+.p-datatable-header-cell {
+
+    text-align: center !important;
+}
+
+.p-datatable-column-header-content {
+    justify-content: center;
+}
+
+.tablePageHeder {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.createMeetForm button {
+    height: 40px;
+}
+
+.meetPage button {
+    height: 45px;
+}
