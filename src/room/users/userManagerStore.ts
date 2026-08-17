@@ -14,7 +14,7 @@ export const useUserManagerStore = defineStore('userManager', {
       },
       openPermissionModal: false,
       blockUserToggleBtn: false,
-      tab: { icon: 'pi pi-sliders-h', value: 'permissions' , label:'' },
+      tab: { value: 'permissions' , label:'' },
       showPermission: false,
     };
   },

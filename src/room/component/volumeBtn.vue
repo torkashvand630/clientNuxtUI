@@ -1,14 +1,14 @@
 <template>
 
-  <Button text severity="secondary"  :icon="rtcStore.muted ?  'pi pi-volume-off ' : 'pi pi-volume-up' "
-          @click="mutedToggle" aria-haspopup="true" class="!w-8"  >
+  <UButton variant="ghost" color="neutral" :icon="piIcon(rtcStore.muted ?  'volume-off ' : 'volume-up')" @click="mutedToggle" aria-haspopup="true" class="!w-8">
     <icon-volume-off v-if="rtcStore.muted" />
     <icon-volume v-else />
 
-  </Button>
+  </UButton>
 </template>
 
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 import { useRtcStore } from 'src/room/webrtc/rtcStore.ts';
 
 import IconVolume from "src/assets/icon/iconVolume.vue";

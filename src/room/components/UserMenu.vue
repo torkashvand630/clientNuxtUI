@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {useAppConfig} from "@nuxt/ui/runtime/vue/composables/useAppConfig.js";
 import { ref, computed } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { useColorMode } from '@vueuse/core'

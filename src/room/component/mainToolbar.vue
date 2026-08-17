@@ -15,65 +15,47 @@
   <div class="toolbarMainBtn">
 
     <template v-if="layout.width > 900">
-      <Button v-if="us.perm.board " severity="secondary"
-              v-tooltip.bottom="{ value: t('ProfessionalWhiteboard') }"
-              size="small"  class="!p-1"
-              @click="panelManager.onProfessionalWhiteboardIconClick()" aria-haspopup="true">
+      <UTooltip v-if="us.perm.board " :text="t('ProfessionalWhiteboard')"><UButton color="neutral" size="sm" @click="panelManager.onProfessionalWhiteboardIconClick()" aria-haspopup="true" class="!p-1">
         <HugeiconsIcon :icon="PencilEdit02Icon" :size="22" :class="ps.activePanel===PanelType.WB ? 'pc' : ''" />
-      </Button>
+      </UButton></UTooltip>
 
-      <Button v-if="us.me.role" severity="secondary"
-              v-tooltip.bottom="{ value: t('conference') }"
-              class="!p-1"
-              @click="panelManager.onConferenceIconClick()" aria-haspopup="true">
+      <UTooltip v-if="us.me.role" :text="t('conference')"><UButton color="neutral" @click="panelManager.onConferenceIconClick()" aria-haspopup="true" class="!p-1">
         <HugeiconsIcon :icon="ComputerUserIcon" :size="22" :class="ps.activePanel===PanelType.Conference ? 'pc' : ''"  />
-      </Button>
+      </UButton></UTooltip>
 
-      <Button severity="secondary"
-              v-tooltip.bottom="{ value: t('file_management') }"
-              class="!p-1"
-              @click="fileIconClick" aria-haspopup="true">
+      <UTooltip :text="t('file_management')"><UButton color="neutral" @click="fileIconClick" aria-haspopup="true" class="!p-1">
         <HugeiconsIcon :icon="CloudUploadIcon" :size="22"   />
-      </Button>
+      </UButton></UTooltip>
 
-      <Button v-if="useOfficeFileStore().officeFileDto.enable"  severity="secondary"
-              v-tooltip.bottom="{ value: t('office_file_management') }"
-              class="!p-1"  @click="officeFileIconClick" aria-haspopup="true">
+      <UTooltip v-if="useOfficeFileStore().officeFileDto.enable" :text="t('office_file_management')"><UButton color="neutral" @click="officeFileIconClick" aria-haspopup="true" class="!p-1">
         <HugeiconsIcon :icon="Files02Icon" :size="22"  :class="ps.activePanel===PanelType.Office ? 'pc' : ''" />
-      </Button>
+      </UButton></UTooltip>
 
-      <Button v-if="useDiagramStore().model.enable && us.me.role" severity="secondary"
-              v-tooltip.bottom="{ value: t('diagram') }"
-              class="!p-1"  @click="panelManager.onDiagramIconClick()" aria-haspopup="true">
+      <UTooltip v-if="useDiagramStore().model.enable && us.me.role" :text="t('diagram')"><UButton color="neutral" @click="panelManager.onDiagramIconClick()" aria-haspopup="true" class="!p-1">
         <HugeiconsIcon :icon="ThreeDScaleIcon" :size="22"  :class="ps.activePanel===PanelType.Diagram ? 'pc' : ''" />
-      </Button>
+      </UButton></UTooltip>
 
-      <Button v-if="us.perm.player" severity="secondary"
-              v-tooltip.bottom="{ value: t('mediaPlayer') }"
-              style="padding: 5px"
-              @click="playerIconClick" >
+      <UTooltip v-if="us.perm.player" :text="t('mediaPlayer')"><UButton color="neutral" style="padding: 5px" @click="playerIconClick">
         <HugeiconsIcon :icon="PlaySquareIcon" :size="22" :class="ps.activePanel===PanelType.Player ? 'pc' : ''" />
-      </Button>
+      </UButton></UTooltip>
 
-      <Button   severity="secondary"
-                v-tooltip.bottom="{ value: t('quiz') }"
-                  class="!p-1"
-                @click="quiz.iconClick()" aria-haspopup="true">
+      <UTooltip :text="t('quiz')"><UButton color="neutral" @click="quiz.iconClick()" aria-haspopup="true" class="!p-1">
         <HugeiconsIcon :icon="HelpSquareIcon" :size="22"    />
-      </Button>
+      </UButton></UTooltip>
 
-      <Button v-if="us.me.role && useRecordStore().model.Enable" severity="secondary"
-              v-tooltip.bottom="{ value: t('recordAndStream') }"
-              style=" padding: 4px"
-              @click="recordIconClick"  >
+      <UTooltip v-if="us.me.role && useRecordStore().model.Enable" :text="t('recordAndStream')"><UButton color="neutral" style=" padding: 4px" @click="recordIconClick">
         <icon-record :style="useRecordStore().model.IsActive ? 'color:hotpink' : ''" />
-      </Button>
+      </UButton></UTooltip>
 
     </template>
     <template v-else>
-      <Button text size="small" severity="secondary" icon="pi pi-bars" @click="menuToggle" aria-haspopup="true"
-              aria-controls="overlay_menu"/>
-      <Menu ref="menu" id="overlay_menu" :model="items" :popup="true" style="margin-top: .6rem" :class="'BottomBarMenu_'+ layoutStore.topBarInBottom" />
+      <UDropdownMenu
+          :items="menuItems"
+          @update:open="onMenuOpen"
+          :content="{ side: layoutStore.topBarInBottom ? 'top' : 'bottom', align: 'start', sideOffset: 6 }"
+      >
+        <UButton variant="ghost" size="sm" color="neutral" :icon="piIcon('bars')" aria-haspopup="true" />
+      </UDropdownMenu>
     </template>
   </div>
 
@@ -81,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 //import SelectLang from 'components/SelectLang.vue';
 import {useLayoutStore} from 'src/room/layout/layoutStore.ts';
 // import raiseHand from 'src/room/component/raiseHand/raiseHand.vue';
@@ -92,7 +75,8 @@ import panelManager from 'src/room/panelManager/panelManager';
 import {PanelType} from 'src/model/messaging_pb';
 import {useOfficeFileStore} from 'src/room/office/officeFileStore';
 import quiz from "src/room/quiz/quiz.ts";
-import {ref} from "vue";
+import {computed, ref} from "vue";
+import { legacyMenuItems } from "src/ui/menu";
 import chatService from "src/room/chat/chatService.ts";
 import {useFileStore} from "src/room/file/fileStore.ts";
 import RaiseHand from "src/room/component/raiseHand/raiseHand.vue";
@@ -120,8 +104,6 @@ import {useRecordStore} from "src/room/record/recordStore.ts";
 import {useDiagramStore} from "src/room/diagram/diagramStore.ts";
 import {useLayoutMStore} from "@/room/stores/layout.store.ts";
 import {useRoom} from "@/room/composables/useRoom.ts";
-//import CodeBranch from '@primeicons/vue/code-branch';
-//import ShareAlt from '@primeicons/vue/share-alt';
 const {us , layout} = useRoom()
 
 
@@ -130,9 +112,14 @@ const ps=usePanelStore();
 const layoutStore = useLayoutStore();
 const t = useLocalStore().get;
 const settingStore = useSettingsStore();
-const menu = ref();
-const items = ref();
-const menuToggle = (event: Event) => {
+const items = ref<any[]>([]);
+const menuItems = computed(() => legacyMenuItems(items.value));
+
+function onMenuOpen(value: boolean) {
+  if (value) buildMenu();
+}
+
+const buildMenu = () => {
   items.value = []
   if (us.me.role) {
     items.value.push({
@@ -217,8 +204,6 @@ const menuToggle = (event: Event) => {
       command: () => { recordIconClick() }
     });
   }
-
-  menu.value.toggle(event);
 };
 
 

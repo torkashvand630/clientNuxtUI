@@ -2,14 +2,14 @@
 <div v-if="us.perm.player" style="gap: 12px; display: flex;flex-direction: column">
   <div>
     <label  >{{ t('PlaybackURL') }}</label>
-    <InputText type="text" v-model="playerStore.tmpUrl" size="small" fluid />
+    <UInput type="text" v-model="playerStore.tmpUrl" size="sm" />
   </div>
 
   <div v-if="playerStore.model.following" style="display: flex">
     <p  >{{ t('playerAdmin') + playerStore.model.adminName }}</p>
   </div>
   <div >
-    <Checkbox v-model="playerStore.tmpFollowing" inputId="ingredient1" name="pizza" value="Cheese" />
+    <UCheckbox v-model="playerStore.tmpFollowing" id="ingredient1" name="pizza" value="Cheese" />
     <label for="ingredient1" style="padding-inline-start: 10px"> {{ t('playerSelectMeAsAdmin') }} </label>
   </div>
 
@@ -17,7 +17,7 @@
        style="padding: 7px; border-radius: 4px">
     {{ playerStore.errMessage }}
   </div>
-  <Button @click="submit" :label="t('send')" severity="secondary" fluid  />
+  <UButton @click="submit" :label="t('send')" color="neutral" />
 </div>
 
 </template>

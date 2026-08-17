@@ -1,19 +1,32 @@
 <template>
-  <Button v-if="us.me.role" severity="secondary" raised size="small"  type="button" :label="t('createNewQuiz')"
-          icon="pi pi-plus"   @click="quiz.newBtnClick()" style="margin: 12px;margin-bottom: 20px" />
+  <UButton v-if="us.me.role" color="neutral" size="sm" type="button" :label="t('createNewQuiz')" :icon="piIcon('plus')" @click="quiz.newBtnClick()" style="margin: 12px;margin-bottom: 20px" />
   <template v-for="[a,b] in qs.qMap" :key="a">
     <div v-if="!(b as QuizQuestionModel).deleted" class="quizItem">
-      <Fieldset :legend=" t('questionNumber') + ' : '+   (b as QuizQuestionModel).qid " :toggleable="true">
-        <p>{{ (b as QuizQuestionModel).body }}</p>
-        <div class="" style="padding-top: 14px">
-          <ButtonGroup>
-            <Button v-if="us.me.role" severity="secondary" size="small" :label="t('edit')" @click="quiz.editBtnClick(a)" icon="pi pi-file-edit" />
-            <Button  severity="secondary" size="small" :label="t('answer')" @click="quiz.answerBtnClick(a)" icon="pi pi-question" />
-            <Button v-if="us.me.role" severity="secondary" size="small" :label="t('result')" @click="quiz.resultBtnClick(a)" icon="pi pi-chart-bar" />
-            <Button v-if="us.me.role" severity="secondary" size="small" :label="t('delete')" @click="quiz.deleteBtnClick(a)" icon="pi pi-trash" />
-          </ButtonGroup>
-        </div>
-      </Fieldset>
+      <UCollapsible :default-open="true" class="quizFieldset">
+        <UButton
+            color="neutral"
+            variant="ghost"
+            class="quizFieldsetLegend w-full justify-between"
+            :label="t('questionNumber') + ' : ' + (b as QuizQuestionModel).qid"
+            :trailing-icon="ChevronDown"
+            :ui="{ trailingIcon: 'group-data-[state=open]:rotate-180 transition-transform duration-200' }"
+            block
+        />
+
+        <template #content>
+          <div class="quizFieldsetContent">
+            <p>{{ (b as QuizQuestionModel).body }}</p>
+            <div class="" style="padding-top: 14px">
+              <UFieldGroup>
+                <UButton v-if="us.me.role" color="neutral" size="sm" :label="t('edit')" @click="quiz.editBtnClick(a)" :icon="piIcon('file-edit')" />
+                <UButton color="neutral" size="sm" :label="t('answer')" @click="quiz.answerBtnClick(a)" :icon="piIcon('question')" />
+                <UButton v-if="us.me.role" color="neutral" size="sm" :label="t('result')" @click="quiz.resultBtnClick(a)" :icon="piIcon('chart-bar')" />
+                <UButton v-if="us.me.role" color="neutral" size="sm" :label="t('delete')" @click="quiz.deleteBtnClick(a)" :icon="piIcon('trash')" />
+              </UFieldGroup>
+            </div>
+          </div>
+        </template>
+      </UCollapsible>
 
 
 
@@ -21,6 +34,9 @@
   </template>
 </template>
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
+
+const ChevronDown = piIcon('chevron-down');
 
 import {useUsersStore} from "src/room/users/usersStore.ts";
 import {useQuizStore} from "src/room/quiz/quizStore.ts";
@@ -39,6 +55,17 @@ const localStore = useLocalStore();
 .quizItem {
   max-width: 100%;
   width: 400px;
+}
+
+.quizFieldset {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  margin: 12px;
+  overflow: hidden;
+}
+
+.quizFieldsetContent {
+  padding: 0 12px 12px 12px;
 }
 
 </style>

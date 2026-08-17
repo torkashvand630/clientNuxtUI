@@ -1,5 +1,5 @@
 <script setup>
-import { usePrimeLayout } from "stores/usePrimeLayout.js";
+import { useUiLayout } from "stores/useUiLayout.js";
 import AppConfig from "src/components/AppConfig.vue";
 import {onMounted, ref} from "vue";
 import MyMenu from "src/components/myMenu.vue";

@@ -1,8 +1,14 @@
 <template>
-  <Drawer v-model:visible="qs.Drawer" :header="qs.DrawerTitle"  :position="localStore.isRtl ? 'right' : 'left'" style="width: 500px; max-width: 100%">
-    <quiz />
-
-  </Drawer>
+  <USlideover
+      v-model:open="qs.Drawer"
+      :title="qs.DrawerTitle"
+      :side="localStore.isRtl ? 'right' : 'left'"
+      :ui="{ content: 'w-[500px] max-w-full' }"
+  >
+    <template #body>
+      <quiz />
+    </template>
+  </USlideover>
 </template>
 
 <script setup lang="ts">

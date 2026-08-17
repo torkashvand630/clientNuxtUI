@@ -5,10 +5,9 @@
     <input-form :pod="pod" :zone="zone" />
     <div class="boxBody" style="padding: 5px 0">
 
-      <ScrollPanel style="width: 100%; height:100%">
+      <div ref="scrollRef" class="chatScroll pod-scroll" @scroll="onScroll">
         <div v-if="chatStore.isPrivate">
-          <Button  severity="secondary" raised size="small"  type="button" :label="t('returnToPublicChat')"
-                   @click="chatService.switchPrivateOrPublic(false )" />
+          <UButton color="neutral" size="sm" type="button" :label="t('returnToPublicChat')" @click="chatService.switchPrivateOrPublic(false )" />
 
         </div>
         <div class="chatList">
@@ -17,12 +16,20 @@
           </template>
           <chat-item v-if="chatStore.pinChat && !chatStore.isPrivate " :item="chatStore.pinChat" />
         </div>
-        <ScrollTop target="parent" :threshold="100" icon="pi pi-arrow-up" :buttonProps="{ severity: '', raised: true, rounded: true }" />
-      </ScrollPanel>
+        <UButton
+            v-show="showScrollTop"
+            class="chatScrollTop rounded-full"
+            color="primary"
+            :icon="piIcon('arrow-up')"
+            aria-label="scroll to top"
+            @click="scrollToTop"
+        />
+      </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
+import { piIcon } from 'src/ui/icons';
 import chatService from 'src/room/chat/chatService';
 import { useChatStore } from 'src/room/chat/chatStore';
 import { useLocalStore } from 'src/stores/localStore';
@@ -50,24 +57,17 @@ const myRef = ref();
 const chatStore = useChatStore();
 const us = useUsersStore();
 const submitting = ref(false);
-const menu = ref();
-const items = ref([
-  {
-    label: 'Options',
-    items: [
-      {
-        label: 'Refresh',
-        icon: 'pi pi-refresh'
-      },
-      {
-        label: 'Export',
-        icon: 'pi pi-upload'
-      }
-    ]
-  }
-]);
-async function MenuToggle(event:Event) {
-  menu.value.toggle(event);
+const scrollRef = ref<HTMLElement | null>(null);
+const showScrollTop = ref(false);
+
+function onScroll() {
+  const el = scrollRef.value;
+  if (!el) return;
+  showScrollTop.value = el.scrollTop > 100;
+}
+
+function scrollToTop() {
+  scrollRef.value?.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 
@@ -91,42 +91,53 @@ onUnmounted(() => {
 .chatList{
   display: flex;
   flex-direction: column-reverse;
+}
 
+.chatScroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 
+.chatScrollTop {
+  position: sticky;
+  bottom: 10px;
+  inset-inline-end: 10px;
+  float: inline-end;
+  z-index: 5;
 }
 
 
 
 .chatPinItem .chat {
-  /*background-color: var(--p-surface-400) !important;*/
+  /*background-color: var(--ui-color-neutral-400) !important;*/
   width: 100%;
   margin: 0!important;
 }
 
-/*.p-dark .chatPinItem .chat {
-  background-color: var(--p-surface-950) !important;
+/*.dark .chatPinItem .chat {
+  background-color: var(--ui-color-neutral-950) !important;
 
 }
 
-.p-dark.darkness .chatPinItem .chat {
+.dark.darkness .chatPinItem .chat {
   background-color: black !important;
 }*/
 
-.p-dark .chat {
-  background-color: var(--p-surface-700) !important;
+.dark .chat {
+  background-color: var(--ui-color-neutral-700) !important;
   color: #ffffff;
 }
-.p-dark.darkness .chat {
-  background-color: var(--p-surface-800) !important;
+.dark.darkness .chat {
+  background-color: var(--ui-color-neutral-800) !important;
 }
-.p-dark.darkness .p-drawer  .chat {
-  background-color: var(--p-surface-800) !important;
-}
-/*.p-dark .chatItem{
-  border-bottom: 1px solid var(--p-surface-900);
+/*.dark .chatItem{
+  border-bottom: 1px solid var(--ui-color-neutral-900);
 }*/
-/*.p-dark.darkness .chatItem{
-  border-bottom: 1px solid var(--p-surface-950);
+/*.dark.darkness .chatItem{
+  border-bottom: 1px solid var(--ui-color-neutral-950);
 }*/
 .myChatItem {
   direction: rtl !important;
@@ -138,7 +149,7 @@ html[dir='rtl'] .myChatItem {
 .chatItem {
   padding: 7px 0;
   margin: 0 7px;
-/*  border-bottom: 1px solid var(--p-surface-200);*/
+/*  border-bottom: 1px solid var(--ui-color-neutral-200);*/
 }
 .chatPinItem{
   margin: 0;
@@ -149,7 +160,7 @@ html[dir='rtl'] .myChatItem {
   padding-inline-start: 5px;
   padding-inline-end: 12px;
   border-radius: 5px;
-  background-color: var(--p-surface-100);
+  background-color: var(--ui-color-neutral-100);
   width: fit-content;
 
 }

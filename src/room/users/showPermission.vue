@@ -9,55 +9,61 @@ const t = useLocalStore().get;
 </script>
 
 <template>
-  <Dialog v-model:visible="managerStore.showPermission" modal :header="t('permissionNotifyHeader')" :style="{ width: '30rem' , maxWidth:'95%' }">
+  <UModal
+      v-model:open="managerStore.showPermission"
+      :title="t('permissionNotifyHeader')"
+      :ui="{ content: 'w-[30rem] max-w-[95%]' }"
+  >
+    <template #body>
     <div style="gap: 20px;display: flex;flex-direction: column;">
 
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.audio"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.audio" style="font-size: 10px" />
         <span >{{ t('mic') }}</span>
       </div>
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.video"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.video" style="font-size: 10px" />
         <span >{{ t('camera') }}</span>
       </div>
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.screen"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.screen" style="font-size: 10px" />
         <span >{{ t('desktop_sharing') }}</span>
       </div>
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.board"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.board" style="font-size: 10px" />
         <span >{{ t('whiteboard') }}</span>
       </div>
 
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.chat"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.chat" style="font-size: 10px" />
         <span >{{ t('chat') }}</span>
       </div>
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.file"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.file" style="font-size: 10px" />
         <span >{{ t('file_management') }}</span>
       </div>
 
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.office"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.office" style="font-size: 10px" />
         <span >{{ t('office_file_management') }}</span>
       </div>
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.player"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.player" style="font-size: 10px" />
         <span >{{ t('mediaPlayer') }}</span>
       </div>
       <div class="permItem">
-        <ToggleSwitch disabled v-model="us.perm.diagram"  style="font-size: 10px" />
+        <USwitch disabled v-model="us.perm.diagram" style="font-size: 10px" />
         <span >{{ t('diagram') }}</span>
       </div>
     </div>
+    </template>
 
-
-    <div class="flex justify-end gap-2">
-      <Button type="button" label="OK" severity="secondary" @click="managerStore.showPermission = false"></Button>
-
-    </div>
-  </Dialog>
+    <template #footer>
+      <div class="flex w-full justify-end gap-2">
+        <UButton type="button" label="OK" color="neutral" @click="managerStore.showPermission = false"></UButton>
+      </div>
+    </template>
+  </UModal>
 </template>
 
 <style scoped>

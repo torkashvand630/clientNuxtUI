@@ -5,11 +5,17 @@ import ConfigBtn from "src/components/configBtn.vue";
 import {useJoinStore} from 'src/room/join/joinStore';
 import {useLocalStore} from 'src/stores/localStore';
 import {joinRoom} from 'src/room/join/joinRoom';
+import {piIcon} from 'src/ui/icons';
 
 const t = useLocalStore().get;
 const joinStore = useJoinStore();
 const form = ref(null);
-const isPwd = ref(true);
+const showPassword = ref(false);
+
+const roleItems = [
+  {label: t('join_as_participant'), value: 0},
+  {label: t('join_as_admin'), value: 1},
+];
 
 const submit = async () => {
   console.log('submit');
@@ -52,36 +58,47 @@ function joinByNewUser() {
             <form @submit.prevent="submit"  >
             <div v-if="joinStore.showFormInput && joinStore.showJoinBtn" class="flex flex-col gap-6" >
 
-              <div class="flex flex-wrap gap-4">
-                <div class="flex items-center gap-2">
-                  <RadioButton v-model="joinStore.param.role" inputId="joinRole0" name="pizza" :value="0" />
-                  <label for="joinRole0">{{ t('join_as_participant') }}</label>
-                </div>
-                <div class="flex items-center gap-2">
-                  <RadioButton v-model="joinStore.param.role" inputId="joinRole1" name="pizza" :value="1" />
-                  <label for="joinRole1">{{ t('join_as_admin') }}</label>
-                </div>
-              </div>
+              <URadioGroup
+                  v-model="joinStore.param.role"
+                  orientation="horizontal"
+                  :items="roleItems"
+                  class="flex flex-wrap gap-4"
+              />
 
               <div >
                 <label for="userName" class="block text-surface-900 dark:text-surface-0 text-sm font-medium  mb-2">{{ t('your_name') }}</label>
-                <InputText v-model="joinStore.param.userName" size="small" id="userName" type="text" class="w-full md:w-[30rem]  "/>
+                <UInput v-model="joinStore.param.userName" size="sm" id="userName" type="text" class="w-full md:w-[30rem]  " />
               </div>
 
 
               <div v-if="(joinStore.param.role === 1 && joinStore.meet.AdminNeedPass) || (joinStore.param.role === 0 && joinStore.meet.UserNeedPass)">
                 <label for="password1" class="block text-surface-900 dark:text-surface-0 font-medium text-sl mb-2">{{  t('password') }}</label>
-                <Password v-model="joinStore.param.password" size="small" id="password1" :toggleMask="true" class="mb-4" fluid :feedback="false"></Password>
+                <UInput
+                    v-model="joinStore.param.password"
+                    size="sm"
+                    id="password1"
+                    :type="showPassword ? 'text' : 'password'"
+                    class="mb-4 w-full"
+                    :ui="{ trailing: 'pe-1' }"
+                >
+                  <template #trailing>
+                    <UButton
+                        color="neutral"
+                        variant="link"
+                        size="sm"
+                        :icon="showPassword ? piIcon('eye-slash') : piIcon('eye')"
+                        :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                        @click="showPassword = !showPassword"
+                    />
+                  </template>
+                </UInput>
               </div>
             </div>
             <div v-if="joinStore.showJoinBtn" style="margin-top: 35px">
-              <Button   :disabled="joinStore.disableJoinBtn" size="small"  type="submit" class="w-full"
-                      :label="joinStore.latestJoinInfoEnable ? t('join_room') +' : ' + joinStore.latestJoinInfo.UserName : t('join_room') ">
-                <i v-if="joinStore.submitting" class="pi pi-spin pi-spinner" style="font-size: 1rem"></i>
-              </Button>
+              <UButton :disabled="joinStore.disableJoinBtn" :loading="joinStore.submitting" size="sm" type="submit" :label="joinStore.latestJoinInfoEnable ? t('join_room') +' : ' + joinStore.latestJoinInfo.UserName : t('join_room') " class="w-full" />
             </div>
             <div v-if="joinStore.latestJoinInfoEnable && joinStore.showJoinBtn " style="margin-top: 15px">
-              <Button :disabled="joinStore.disableJoinBtn" size="small" @click="joinByNewUser" :label="t('join_as_new_user')" class="w-full"    ></Button>
+              <UButton :disabled="joinStore.disableJoinBtn" size="sm" @click="joinByNewUser" :label="t('join_as_new_user')" class="w-full"></UButton>
             </div>
             </form>
 
@@ -98,14 +115,4 @@ function joinByNewUser() {
 </template>
 
 <style scoped>
-.pi-eye {
-  transform: scale(1.6);
-  margin-right: 1rem;
-}
-
-.pi-eye-slash {
-  transform: scale(1.6);
-  margin-right: 1rem;
-}
-
 </style>

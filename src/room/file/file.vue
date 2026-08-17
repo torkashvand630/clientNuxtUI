@@ -6,12 +6,7 @@
     </div>
     <div class="boxBody !p-1" style="align-items: center">
       <div style="max-width: 100%;width: 600px;margin-top: 10px;height: 35px">
-        <SelectButton v-model="tab" :options="options" optionLabel="value" dataKey="value" aria-labelledby="custom" fluid >
-          <template #option="slotProps">
-            <i :class="slotProps.option.icon"></i>
-            <span  >{{ slotProps.option.label }}</span>
-          </template>
-        </SelectButton>
+        <UTabs v-model="tabValue" :items="options" :content="false" class="w-full" />
       </div>
       <div style="max-width: 100%;width: 600px;margin-top: 20px;overflow: hidden ">
         <upload v-if="fileStore.tab.value=='upload' && us.perm.file" />
@@ -26,7 +21,8 @@ import {useUsersStore} from 'src/room/users/usersStore';
 import appData from 'src/plugins/appData';
 import {useLocalStore} from 'src/stores/localStore';
 import {useSettingsStore} from 'src/room/settings/settingsStore';
-import {onMounted, ref, watch} from 'vue';
+import {computed, onMounted, ref, watch} from 'vue';
+import { piIcon } from 'src/ui/icons';
 import Upload from "src/room/file/upload.vue";
 import List from "src/room/file/list.vue";
 import type {PodInstance, PodZone} from "@/room/types/pod.ts";
@@ -43,28 +39,17 @@ const url = ref(appData.host + '/api/upload')
 const us = useUsersStore();
 const t = useLocalStore().get;
 const fileStore=useFileStore()
-const tab=ref({ icon: 'pi pi-list', value: 'list', label: t('fileList') });
-
 const options = ref([
-  { icon: 'pi pi-list', value: 'list', label: t('fileList') },
-  { icon: 'pi pi-cloud-upload', value: 'upload', label: t('upload') },
+  { icon: piIcon('list'), value: 'list', label: t('fileList') },
+  { icon: piIcon('cloud-upload'), value: 'upload', label: t('upload') },
 ]);
 
-onMounted(()=>{
-  const setStore=useSettingsStore()
-  tab.value=fileStore.tab
-})
-watch(fileStore.tab, (newValue, oldValue) => {
-  tab.value=newValue
-});
-watch(tab, (newValue, oldValue) => {
-  console.log(newValue);
-  console.log(oldValue);
-  if(!newValue){
-    tab.value=oldValue;
-    return
-  }
-  fileStore.tab.value=newValue.value
+const tabValue = computed({
+  get: () => fileStore.tab.value,
+  set: (v: string) => {
+    if (!v) return;
+    fileStore.tab.value = v;
+  },
 });
 function onRejected(rejectedEntries: any) {
   // Notify plugin needs to be installed

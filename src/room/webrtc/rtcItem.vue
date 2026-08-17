@@ -12,9 +12,9 @@
       />
       <audio v-if="!props.item.isLocal" :id="'audio-' + props.item.id" :muted="rtcStore.muted" ref="audioElement"/>
       <div v-if="props.item.reaction" style="text-align: center;position: absolute;top:10px">
-        <Button size="small" rounded  style="height: 33px;width: 33px ; padding: 6px">
+        <UButton size="sm" style="height: 33px;width: 33px ; padding: 6px" class="rounded-full">
           <user-reaction-icon :size="22" :reaction="props.item.reaction" />
-        </Button>
+        </UButton>
       </div>
 
       <div class="rtcUserInfo">
@@ -27,7 +27,7 @@
             {{  props.item.w > 90 ? props.item.name : '..'   }}
           </span>
 
-          <Button v-if="props.item.videoTrack" :severity="props.item.isPin ? 'info' : '' " variant="text" small icon="pi pi-bookmark" @click="pinBtnClick"/>
+          <UButton v-if="props.item.videoTrack" :color="props.item.isPin ? 'info' : '' " variant="ghost" small :icon="piIcon('bookmark')" @click="pinBtnClick" />
         </div>
 
 
@@ -38,6 +38,7 @@
 
 
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 import {useRtcStore} from 'src/room/webrtc/rtcStore';
 import {reactive, ref} from 'vue';
 import {onMounted} from 'vue';
@@ -144,20 +145,22 @@ onUnmounted(() => {
   align-content: center;
   justify-content: center;
   align-items: center;
-  background-color: var(--p-surface-300);
+  background-color: var(--ui-color-neutral-300);
   max-height: 18px;
   flex-direction: row;
   padding: 0 4px;
   border-radius: 8px;
   margin-bottom: 4px;
   opacity: 1;
-  color: var(--p-button-text-secondary-color);
+  color: var(--ui-text-muted);
 }
 
-.rtcUserInfoInto .pi {
+/* Icons are now inline SVGs (Nuxt UI `UIcon`) rather than PrimeIcons fonts. */
+.rtcUserInfoInto :where(svg) {
   padding: 0;
   margin: 0;
-  font-size: 11px !important;
+  width: 11px;
+  height: 11px;
 }
 
 .rtcUserInfoInto button {
@@ -170,8 +173,8 @@ onUnmounted(() => {
   padding-inline-start: 5px;
 }
 
-.p-dark .rtcUserInfoInto {
-  background-color: var(--p-surface-950);
+.dark .rtcUserInfoInto {
+  background-color: var(--ui-color-neutral-950);
 }
 
 .participantVideo {
@@ -206,7 +209,7 @@ onUnmounted(() => {
 
 .participantItem {
   display: flex;
-  background-color: var(--p-surface-100);
+  background-color: var(--ui-color-neutral-100);
   /* width: 100%; */
   border-radius: 4px;
   /*border: 1px solid rgb(139 134 134);*/
@@ -221,11 +224,11 @@ onUnmounted(() => {
   height: 100%;
 }
 
-.p-dark .participantItem {
-  background-color: var(--p-surface-950);
+.dark .participantItem {
+  background-color: var(--ui-color-neutral-950);
 }
-.p-dark.darkness .participantItem {
-  background-color: var(--p-surface-900);
+.dark.darkness .participantItem {
+  background-color: var(--ui-color-neutral-900);
 }
 .participantPin_true {
   .participantVideo {

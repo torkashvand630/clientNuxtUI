@@ -3,33 +3,34 @@
 
     <div class="rtcConfigItem">
       <label>video Codec</label>
-      <Select v-model="rtcStore.codecValue" :options="rtcStore.codecOption"   placeholder="codecOption"
-              class="w-full md:w-56"/>
+      <USelect v-model="rtcStore.codecValue" :items="rtcStore.codecOption" placeholder="codecOption"
+               class="w-full md:w-56"/>
     </div>
     <div class="rtcConfigItem">
       <label>video Presets</label>
-      <Select v-model="rtcStore.videoPresetsValue" :options="rtcStore.videoPresets" optionLabel="label"
-              placeholder="videoPresets" class="w-full md:w-56"/>
+      <USelectMenu v-model="rtcStore.videoPresetsValue" :items="rtcStore.videoPresets" label-key="label"
+                   placeholder="videoPresets" class="w-full md:w-56"/>
     </div>
     <div class="rtcConfigItem">
       <label>frameRate</label>
-      <Select v-model="rtcStore.frameRateValue" :options="frameRateOption" placeholder="frameRateOption"
-              class="w-full md:w-56"/>
+      <USelect v-model="rtcStore.frameRateValue" :items="frameRateOption" placeholder="frameRateOption"
+               class="w-full md:w-56"/>
     </div>
     <div class="rtcConfigItem">
       <label>screen share Presets</label>
-      <Select v-model="rtcStore.screenPresetsValue" :options="rtcStore.screenPresets" optionLabel="label"
-              placeholder="screenPresets" class="w-full md:w-56"/>
+      <USelectMenu v-model="rtcStore.screenPresetsValue" :items="rtcStore.screenPresets" label-key="label"
+                   placeholder="screenPresets" class="w-full md:w-56"/>
     </div>
     <div class="rtcConfigItem">
       <label>screen frameRate</label>
-      <Select v-model="rtcStore.screenFrameRateValue" :options="screenFrameRateOption"
-              placeholder="screenFrameRateOption" class="w-full md:w-56"/>
+      <USelect v-model="rtcStore.screenFrameRateValue" :items="screenFrameRateOption"
+               placeholder="screenFrameRateOption" class="w-full md:w-56"/>
     </div>
-    <Button   severity="secondary" icon="pi pi-send"  fluid  @click="reconnect" :label="t('save')" raised   />
+    <UButton color="neutral" :icon="piIcon('send')" @click="reconnect" :label="t('save')" />
   </div>
 </template>
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 
 import {onMounted, ref} from 'vue';
 //import appActions from "src/room/webrtc/webrtpClient";

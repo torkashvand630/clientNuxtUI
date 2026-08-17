@@ -10,7 +10,6 @@ import panelManager from 'src/room/panelManager/panelManager.ts';
 //import manager from "src/room/whiteboard/manager.ts";
 import signalHelper from "src/room/plugins/signalHelper.ts";
 import diagramFrame from "src/room/diagram/diagramFrame.ts";
-//import { useDialog } from 'primevue/usedialog';
 
 const PermissionService = {
   sendPermission() {

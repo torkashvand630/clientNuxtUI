@@ -1,47 +1,35 @@
 <template>
   <div class="card flex justify-center">
-    <Button variant="text" raised rounded icon="pi pi-ellipsis-v" @click="toggle" aria-haspopup="true" aria-controls="overlay_menu" />
-    <Menu ref="menu" id="overlay_menu"   :popup="true" style="top: 3.4rem" class="w-full md:w-60">
+    <UDropdownMenu :items="items" :content="{ align: 'end' }" class="w-full md:w-60">
+      <UButton color="neutral" variant="ghost" square :icon="moreIcon" aria-label="menu" />
 
-<!--      <template #start>-->
-<!--        <div style="padding: 0px">-->
-<!--          <Listbox v-model="selectedCity" @value-change="itemClick" :options="cities" optionLabel="name"  style="border: none" checkmark :highlightOnSelect="false" />-->
-<!--        </div>-->
-
-<!--      </template>-->
-
-      <template #end >
-        <ul id="overlay_menu_list" class="p-menu-list" role="menu" tabindex="0" data-pc-section="list">
-          <li id="overlay_menu_0" class="p-menu-submenu-label" role="none" data-pc-section="submenulabel">
-            <span class="text-primary font-bold">t('raise_hand')</span></li>
-          <li   class="p-menu-item" role="menuitem" aria-label="en" data-p-focused="false" data-p-disabled="false" data-p="" data-pc-section="item">
-            <div class="p-menu-item-content" data-p="" data-pc-section="itemcontent">
-              <a class="flex items-center p-menu-item-link" tabindex="-1" data-pc-section="itemlink"><span>en</span>
-
-              </a>
-            </div>
-          </li>
-          <li   class="p-menu-item" role="menuitem" aria-label="fa" data-p-focused="false" data-p-disabled="false" data-p="" data-pc-section="item">
-          <div class="p-menu-item-content" data-p="" data-pc-section="itemcontent">
-           hhhhhhh
-          </div>
-          </li>
-        </ul>
+      <template #content-bottom>
+        <div class="px-2 py-1">
+          <span class="text-primary font-bold">{{ endLabel }}</span>
+        </div>
       </template>
-
-    </Menu>
+    </UDropdownMenu>
   </div>
 </template>
+
 <script setup>
-import { ref } from "vue";
-const menu = ref();
-const toggle = (event) => {
-  menu.value.toggle(event);
-};
+import { computed, ref } from "vue";
+import {
+  hugeIcon,
+  InboxIcon,
+  Logout01Icon,
+  MoreVerticalIcon,
+  PlusSignIcon,
+  Search01Icon,
+  Settings02Icon,
+} from "src/ui/icons";
+
+const moreIcon = hugeIcon(MoreVerticalIcon);
+const endLabel = "raise_hand";
 
 const itemClick = (event) => {
   console.log(event);
-}
+};
 
 const selectedCity = ref();
 const cities = ref([
@@ -52,48 +40,18 @@ const cities = ref([
   { name: 'Paris', code: 'PRS' }
 ]);
 
-const items = ref([
-  {
-    separator: true
-  },
-  {
-    label: 'Documents',
-    items: [
-      {
-        label: 'New',
-        icon: 'pi pi-plus',
-        shortcut: '⌘+N'
-      },
-      {
-        label: 'Search',
-        icon: 'pi pi-search',
-        shortcut: '⌘+S'
-      }
-    ]
-  },
-  {
-    label: 'Profile',
-    items: [
-      {
-        label: 'Settings',
-        icon: 'pi pi-cog',
-        shortcut: '⌘+O'
-      },
-      {
-        label: 'Messages',
-        icon: 'pi pi-inbox',
-        badge: 2
-      },
-      {
-        label: 'Logout',
-        icon: 'pi pi-sign-out',
-        shortcut: '⌘+Q'
-      }
-    ]
-  },
-  {
-    separator: true
-  }
+const items = computed(() => [
+  [
+    { label: 'Documents', type: 'label' },
+    { label: 'New', icon: hugeIcon(PlusSignIcon), kbds: ['meta', 'N'], onSelect: itemClick },
+    { label: 'Search', icon: hugeIcon(Search01Icon), kbds: ['meta', 'S'], onSelect: itemClick },
+  ],
+  [
+    { label: 'Profile', type: 'label' },
+    { label: 'Settings', icon: hugeIcon(Settings02Icon), kbds: ['meta', 'O'], onSelect: itemClick },
+    { label: 'Messages', icon: hugeIcon(InboxIcon), badge: 2, onSelect: itemClick },
+    { label: 'Logout', icon: hugeIcon(Logout01Icon), kbds: ['meta', 'Q'], onSelect: itemClick },
+  ],
 ]);
 </script>
 

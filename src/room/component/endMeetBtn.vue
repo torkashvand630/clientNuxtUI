@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 import {useSettingsStore} from "src/room/settings/settingsStore.ts";
 import {useLocalStore} from "src/stores/localStore.ts";
 import {useControlStore} from "src/room/control/controlStore.ts";
@@ -14,7 +15,7 @@ function toggle(){
 </script>
 
 <template>
-  <Button text severity="secondary"  rounded icon="pi pi-power-off" @click="toggle" aria-haspopup="true" />
+  <UButton variant="ghost" color="neutral" :icon="piIcon('power-off')" @click="toggle" aria-haspopup="true" class="rounded-full" />
 </template>
 
 <style scoped>

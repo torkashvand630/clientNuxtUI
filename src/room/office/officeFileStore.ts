@@ -10,7 +10,7 @@ import appData from 'src/plugins/appData.ts';
 export const useOfficeFileStore = defineStore('officefile', {
   state: () => {
     return {
-      tab: { icon: 'pi pi-list', value: 'list', label: 'list' },
+      tab: { value: 'list', label: 'list' },
       showModal: false,
       officeFileDto: {} as OfficeFileDto,
       files: [{}] as OfficeFile[],

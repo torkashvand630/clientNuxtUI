@@ -2,18 +2,14 @@
   <div v-if="!props.item"/>
   <div v-else :class="className">
     <div :id="'chatItem_bb' + props.item.ID" class="chat">
-      <Tag v-if="chatStore.newChatId===props.item.ID"  :value="t('new')" rounded class="!text-xs !font-thin"></Tag>
-      <Tag v-if="chatStore.pinChatId===props.item.ID"  :value="t('pinMessage')" rounded class="!text-xs !font-thin !p-0 !px-0.5"></Tag>
+      <UBadge v-if="chatStore.newChatId===props.item.ID" :label="t('new')" class="!text-xs !font-thin"></UBadge>
+      <UBadge v-if="chatStore.pinChatId===props.item.ID" :label="t('pinMessage')" class="!text-xs !font-thin !p-0 !px-0.5"></UBadge>
       <div v-if="props.item.IsReply" class="chatReply">
         {{ props.item.ReplyText }}
       </div>
 
          <span class="chatItemFirstPart"  >
-          <Button v-if="us.perm.chat" size="small"
-                  text icon="pi pi-ellipsis-h" aria-haspopup="true"
-                  @click="selectItem( props.item?.ID , $event)"
-                  aria-controls="overlay_menu" class="chatItemDropDownIcon"
-          />
+          <UButton v-if="us.perm.chat" size="sm" variant="ghost" :icon="piIcon('ellipsis-h')" aria-haspopup="true" @click="selectItem( props.item?.ID , $event)" aria-controls="overlay_menu" class="chatItemDropDownIcon" />
 
             <span @click="userManager.userClick(props.item.UserId || '')"
                   class="chatUserName">{{ props.item.UserName }} ::
@@ -29,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 //import {Chat, ChatMessage, ChatMessageType, Participant} from 'src/model/model_pb';
 import {type Chat, ChatSchema} from 'src/model/model_pb';
 import {useChatStore} from 'src/room/chat/chatStore.ts';

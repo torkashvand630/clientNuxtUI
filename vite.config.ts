@@ -1,13 +1,10 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import Components from "unplugin-vue-components/vite";
-import { PrimeVueResolver } from "@primevue/auto-import-resolver";
 import path from "node:path";
-import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import {fileURLToPath, URL} from "node:url";
-//import ui from '@nuxt/ui/vite';
+import ui from '@nuxt/ui/vite';
 // https://vitejs.dev/config/
 
 // export function sourcemapExclude(): Plugin {
@@ -28,9 +25,26 @@ import {fileURLToPath, URL} from "node:url";
 export default defineConfig({
     plugins: [
         vue(),
-        tailwindcss(),
-        Components({
-            resolvers: [PrimeVueResolver()],
+        // `@nuxt/ui/vite` already includes `@tailwindcss/vite`,
+        // `unplugin-vue-components` and `unplugin-auto-import`.
+        ui({
+            colorMode: true,
+            ui: {
+                drawer: {
+                    slots: {
+                        container: 'drawerContainer p-0!',
+                    }
+                },
+                colors: {
+                    primary: 'sky',
+                    neutral: 'neutral'
+                }
+            },
+            theme: {
+                defaultVariants: {
+                    size: 'sm'
+                }
+            }
         }),
         //sourcemapExclude(),
         vanillaExtractPlugin(),
@@ -63,28 +77,6 @@ export default defineConfig({
                 enabled: false
             }
         }),
-        //ui()
-        // ui({
-        //     colorMode: true,
-        //     ui: {
-        //         drawer: {
-        //             slots: {
-        //
-        //                 container: 'drawerContainer p-0!',
-        //
-        //             }
-        //         },
-        //         colors: {
-        //             primary: 'sky',
-        //             neutral: 'neutral'
-        //         }
-        //     },
-        //     theme: {
-        //         defaultVariants: {
-        //             size: 'sm'
-        //         }
-        //     }
-        // })
     ],
     resolve: {
         extensions: ['.ts', '.js', '.vue'],
@@ -110,9 +102,6 @@ export default defineConfig({
         //     output: {
         //         manualChunks(id: string) {
         //             if (id.includes('node_modules/fabric')) return 'fabric'
-        //             if (id.includes('node_modules/primevue') || id.includes('node_modules/@primeuix')) {
-        //                 return 'primevue'
-        //             }
         //             return undefined
         //         },
         //     },

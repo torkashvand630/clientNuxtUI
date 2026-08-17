@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import {usePrimeLayout} from "src/stores/usePrimeLayout";
-import AppConfig from "src/components/AppConfig.vue";
-import MyMenu from "src/components/myMenu.vue";
+import {useUiLayout} from "src/stores/useUiLayout";
 import {onMounted} from "vue";
 import initApp from "src/plugins/initApp.ts";
 import SurfaceBtn from "src/components/surfaceBtn.vue";
+import {HugeiconsIcon} from "@hugeicons/vue";
+import {Moon02Icon, Sun03Icon} from "@hugeicons/core-free-icons";
+
 const { primaryColors, surfaces, primary, surface, isDarkMode, updateColors ,
   setDarkMode, setSurface , setPrimary , toggleDarkMode ,  darkness,
-  toggleDarkness , setDarkness} = usePrimeLayout();
+  toggleDarkness , setDarkness} = useUiLayout();
 
 onMounted(() => {
-  let theme = ''
   let storageTheme = localStorage.getItem('theme');
   if (!storageTheme || storageTheme == '') {
     initApp.setDarkMode(true);
@@ -43,7 +43,7 @@ onMounted(() => {
   if (surfaceStorage != null && surfaceStorage != '') {
     updateColors('surface', surfaceStorage);
   }else {
-    updateColors('surface' , 'soho')
+    updateColors('surface' , 'neutral')
   }
 
   let storageDarkness = localStorage.getItem('darkness');
@@ -56,37 +56,21 @@ onMounted(() => {
 
 
 });
-
-
-
 </script>
 
 <template>
   <surface-btn />
-    <Button type="button" size="small" :icon=" isDarkMode ? 'pi pi-moon' :  'pi pi-sun'"  severity="secondary"
-            @click="toggleDarkMode" text  class="!text-xs !w-7"  />
-
-
-<!--    <div class="relative">
-      <Button
-          v-styleclass="{
-                            selector: '#kkk',
-                            enterFromClass: 'hidden',
-                            enterActiveClass: 'animate-scalein',
-                            leaveToClass: 'hidden',
-                            leaveActiveClass: 'animate-fadeout',
-                            hideOnOutsideClick: true,
-                        }"
-          icon="pi pi-cog"
-          text
-          rounded
-          size="18px"
-          aria-label="Settings"
-      />
-      <AppConfig />
-    </div>-->
-
-
+  <UButton
+      type="button"
+      size="sm"
+      color="neutral"
+      variant="ghost"
+      class="!text-xs !w-7"
+      :aria-label="isDarkMode ? 'light mode' : 'dark mode'"
+      @click="toggleDarkMode"
+  >
+    <HugeiconsIcon :icon="isDarkMode ? Moon02Icon : Sun03Icon" :size="16" />
+  </UButton>
 </template>
 
 <style scoped>
