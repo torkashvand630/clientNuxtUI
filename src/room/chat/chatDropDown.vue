@@ -1,133 +1,163 @@
 <template>
-  <Menu ref="menu" id="overlay_menu"   @toggle="toggle" :popup="true">
-    <template #start>
+  <UPopover v-model:open="open" :reference="anchor" :content="{ side: 'bottom', align: 'start', sideOffset: 4 }">
+    <template #content>
       <div style="width: 280px">
-<!--        <div style="padding: 5px; width: 100%;height: 35px;border-bottom:1px solid rgb(59 69 86 / 72%)">
-          {{chatStore.current.text}}
-        </div>-->
-        <Tabs value="0">
-          <TabList class="rounded-sm">
-            <Tab value="0" v-if="us.perm.chat " as="div" class="flex items-center gap-2">
-              <div class="deopDownTabItem">
-                <i class="pi pi-reply"></i>
-                <span class=" whitespace-nowrap">{{ t('reply') }}</span>
-              </div>
-            </Tab>
-            <Tab value="1" v-if="us.me.role || us.me.id === chatStore.current.UserId" as="div" class="flex items-center gap-2">
-              <div class="deopDownTabItem">
-                <i class="pi pi-pen-to-square"></i>
-                <span class=" whitespace-nowrap">{{ t('edit') }}</span>
-              </div>
-            </Tab>
-            <Tab value="2" as="div" class="flex items-center gap-2">
-              <div class="deopDownTabItem">
-                <i class="pi pi-clone"></i>
-                <span class=" whitespace-nowrap">{{ t('copy') }}</span>
-              </div>
-            </Tab>
-            <Tab value="3" v-if="us.me.role && us.perm.chat && !chatStore.current.IsPrivate" as="div" class="flex items-center gap-2">
-              <div v-if="chatStore.pinChatId!==chatStore.current.ID" class="deopDownTabItem">
-                <i class="pi pi-thumbtack"></i>
-                <span class="whitespace-nowrap">pin</span>
-              </div>
-              <div v-else class="deopDownTabItem">
-                <i class="pi pi-bookmark"></i>
-                <span class="whitespace-nowrap">unPin</span>
-              </div>
-            </Tab>
-            <Tab value="4" v-if="us.me.role && us.perm.chat && chatStore.pinChatId!==chatStore.current.ID" as="div" class="flex items-center gap-2">
-              <div class="deopDownTabItem">
-                <i class="pi pi-trash"></i>
-                <span class="whitespace-nowrap">{{ t('delete') }}</span>
-              </div>
-            </Tab>
-            <Tab value="5" v-if="us.perm.chat && !chatStore.current.IsPrivate " as="div" class="flex items-center gap-2">
-              <div class="deopDownTabItem">
-                <i class="pi pi-heart"></i>
-                <span class="whitespace-nowrap">{{t('reaction')}} </span>
-              </div>
-            </Tab>
-          </TabList>
-          <TabPanels>
-            <TabPanel value="0" as="p" class="m-0">
-              <div class="tabPanelBody">
-                <Textarea v-model="chatStore.replyText" placeholder="" rows="3" style="display: block;margin-bottom: 10px;font-size: 12px;width: 95%" />
-                <Button  severity="secondary" raised size="small"  type="button" :label="t('send')" icon="pi pi-send"   @click="chatService.reply()" />
-              </div>
+        <UTabs
+            v-model="tab"
+            :items="items"
+            :content="true"
+            color="primary"
+            variant="link"
+            size="sm"
+            :ui="{ trigger: '!px-1 !py-1', list: 'chatDropDownTabList' }"
+        >
+          <template #leading="{ item }">
+            <div class="deopDownTabItem">
+              <UIcon :name="item.hugeIcon" class="text-base" />
+              <span class="whitespace-nowrap">{{ item.tabLabel }}</span>
+            </div>
+          </template>
+          <template #label>&#8203;</template>
 
-            </TabPanel>
-            <TabPanel value="1" as="p" class="m-0">
-              <div class="tabPanelBody">
-                <Textarea v-model="chatStore.currentClone.Text" placeholder="Normal" rows="3" style="display: block;margin-bottom: 10px;font-size: 12px;width: 95%" />
-                <Button  severity="secondary" raised size="small"  type="button" :label="t('edit')" icon="pi pi-pen-to-square"   @click="chatService.edit()" />
-              </div>
-            </TabPanel>
-            <TabPanel value="2" as="p" class="m-0">
-              <div class="tabPanelBody">
-                <Button  severity="secondary" raised size="small"  type="button" :label="t('copy')" icon="pi pi-clone" @click="copyChat" />
-              </div>
-            </TabPanel>
-            <TabPanel value="3" as="p" class="m-0">
-              <div class="tabPanelBody">
-                <Button v-if="chatStore.pinChatId!==chatStore.current.ID"  severity="secondary" raised size="small"  type="button" label="pin message" icon="pi pi-thumbtack" @click="chatService.pin(chatStore.current.ID)" />
-                <Button v-else  severity="secondary" raised size="small"  type="button" label="unPin message" icon="pi pi-bookmark" @click="chatService.pin('')" />
-              </div>
-            </TabPanel>
-            <TabPanel   value="4" as="p" class="m-0" >
-              <div class="tabPanelBody">
-                <Button  severity="secondary" raised size="small"  type="button" :label="t('deleteThisChat')" icon="pi pi-trash" @click="chatService.deleteChat()" />
-              </div>
-            </TabPanel>
-            <TabPanel   value="5" as="p" class="m-0" >
-              <div class="tabPanelBody">
-                <reaction-form/>
-              </div>
-            </TabPanel>
-          </TabPanels>
-        </Tabs>
+          <template #reply>
+            <div class="tabPanelBody">
+              <UTextarea v-model="chatStore.replyText" placeholder="" :rows="3" class="block mb-2.5 w-[95%] text-xs" />
+              <UButton color="neutral" size="sm" type="button" :label="t('send')" :icon="piIcon('send')" @click="chatService.reply()" />
+            </div>
+          </template>
+
+          <template #edit>
+            <div class="tabPanelBody">
+              <UTextarea v-model="chatStore.currentClone.Text" placeholder="Normal" :rows="3" class="block mb-2.5 w-[95%] text-xs" />
+              <UButton color="neutral" size="sm" type="button" :label="t('edit')" :icon="piIcon('pen-to-square')" @click="chatService.edit()" />
+            </div>
+          </template>
+
+          <template #copy>
+            <div class="tabPanelBody">
+              <UButton color="neutral" size="sm" type="button" :label="t('copy')" :icon="piIcon('clone')" @click="copyChat" />
+            </div>
+          </template>
+
+          <template #pin>
+            <div class="tabPanelBody">
+              <UButton v-if="chatStore.pinChatId!==chatStore.current.ID" color="neutral" size="sm" type="button" label="pin message" :icon="piIcon('thumbtack')" @click="chatService.pin(chatStore.current.ID)" />
+              <UButton v-else color="neutral" size="sm" type="button" label="unPin message" :icon="piIcon('bookmark')" @click="chatService.pin('')" />
+            </div>
+          </template>
+
+          <template #delete>
+            <div class="tabPanelBody">
+              <UButton color="neutral" size="sm" type="button" :label="t('deleteThisChat')" :icon="piIcon('trash')" @click="chatService.deleteChat()" />
+            </div>
+          </template>
+
+          <template #reaction>
+            <div class="tabPanelBody">
+              <reaction-form/>
+            </div>
+          </template>
+        </UTabs>
         <div style="font-size: 10px ; text-align: center;padding: 4px;">{{appTimer.convertLocalTime(chatStore.current.InsertTime, localStore.current.name)}}</div>
       </div>
     </template>
-  </Menu>
+  </UPopover>
 </template>
 <script setup>
-import {onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {useLocalStore} from "src/stores/localStore.ts";
 import {useChatStore} from "src/room/chat/chatStore.ts";
 import {useUsersStore} from "src/room/users/usersStore.ts";
 import chatService from "src/room/chat/chatService.js";
 import appTimer from 'src/components/appTimer/appTimer.ts';
 import chatReactionService from "src/room/chat/chatReaction.js";
-
 import ReactionForm from "src/room/chat/reactionForm.vue";
+import {
+  Bookmark02Icon,
+  Copy01Icon,
+  Delete02Icon,
+  HeartIcon,
+  hugeIcon,
+  MailReply01Icon,
+  PencilEdit02Icon,
+  piIcon,
+  PinIcon,
+} from "src/ui/icons";
 
-const localStore=useLocalStore();
+const localStore = useLocalStore();
 const t = useLocalStore().get;
 const chatStore = useChatStore();
-//const createTime=reactive(appTimer.convertLocalTime(chatStore.current.insertTime, localStore.current.name));
 const us = useUsersStore();
-const menu = ref();
-function copyChat(){
-  navigator.clipboard.writeText(chatStore.current.Text);
-  setTimeout(()=>{
-    chatStore.menuRef.hide()
-  },500)
 
+const open = ref(false);
+/** Anchor element the popover is positioned against (set from the click event). */
+const anchor = ref(null);
+const tab = computed({
+  get: () => chatStore.tab,
+  set: (v) => (chatStore.tab = v),
+});
+
+/**
+ * PrimeVue's `Menu` had an imperative `toggle(event)` / `hide()` API which the
+ * rest of the chat code relies on. Nuxt UI's popover is declarative, so we
+ * expose the same shape through `chatStore.menuRef`.
+ */
+const menuApi = {
+  toggle(event) {
+    const el = event?.currentTarget ?? event?.target;
+    if (el) anchor.value = el;
+    open.value = !open.value;
+  },
+  show(event) {
+    const el = event?.currentTarget ?? event?.target;
+    if (el) anchor.value = el;
+    open.value = true;
+  },
+  hide() {
+    open.value = false;
+  },
+};
+
+const items = computed(() => {
+  const list = [];
+  if (us.perm.chat) {
+    list.push({ value: 'reply', slot: 'reply', tabLabel: t('reply'), hugeIcon: hugeIcon(MailReply01Icon) });
+  }
+  if (us.me.role || us.me.id === chatStore.current.UserId) {
+    list.push({ value: 'edit', slot: 'edit', tabLabel: t('edit'), hugeIcon: hugeIcon(PencilEdit02Icon) });
+  }
+  list.push({ value: 'copy', slot: 'copy', tabLabel: t('copy'), hugeIcon: hugeIcon(Copy01Icon) });
+  if (us.me.role && us.perm.chat && !chatStore.current.IsPrivate) {
+    const pinned = chatStore.pinChatId === chatStore.current.ID;
+    list.push({
+      value: 'pin',
+      slot: 'pin',
+      tabLabel: pinned ? 'unPin' : 'pin',
+      hugeIcon: hugeIcon(pinned ? Bookmark02Icon : PinIcon),
+    });
+  }
+  if (us.me.role && us.perm.chat && chatStore.pinChatId !== chatStore.current.ID) {
+    list.push({ value: 'delete', slot: 'delete', tabLabel: t('delete'), hugeIcon: hugeIcon(Delete02Icon) });
+  }
+  if (us.perm.chat && !chatStore.current.IsPrivate) {
+    list.push({ value: 'reaction', slot: 'reaction', tabLabel: t('reaction'), hugeIcon: hugeIcon(HeartIcon) });
+  }
+  return list;
+});
+
+function copyChat() {
+  navigator.clipboard.writeText(chatStore.current.Text);
+  setTimeout(() => {
+    chatStore.menuRef.hide()
+  }, 500)
 }
 
-
-
 onMounted(() => {
-  chatStore.menuRef = ref(menu.value);
+  chatStore.menuRef = menuApi;
 });
 </script>
 
 <style scoped>
-.p-tab {
-  padding: 4px 2px !important;
-
-}
-
 .deopDownTabItem {
   display: flex;
   flex-direction: column;
@@ -135,26 +165,24 @@ onMounted(() => {
   margin: 2px 6px;
   margin-bottom: 0;
   font-weight: normal;
+  font-size: 11px;
 }
-.deopDownTabItem .pi{
-  font-variant: all-small-caps;
-}
-.p-tabpanels{
-  padding: 5px;
-  background: none;
-}
-.tabPanelBody{
+
+.tabPanelBody {
   display: flex;
   flex-direction: column;
   gap: 5px;
   align-items: center;
   min-height: 130px;
-  justify-content:center;
+  justify-content: center;
+  padding: 5px;
 }
-.p-tablist{
-  background:  var(--p-surface-200)!important;
+
+:deep(.chatDropDownTabList) {
+  background: var(--ui-color-neutral-200) !important;
 }
-.p-dark .p-tablist{
-  background:  var(--p-surface-950)!important;
+
+.dark :deep(.chatDropDownTabList) {
+  background: var(--ui-color-neutral-950) !important;
 }
 </style>

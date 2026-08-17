@@ -1,10 +1,17 @@
 <template>
   <div  v-if="useRtcStore().mediaFile=='' " style="display: flex;flex-direction: column;gap: 15px">
-    <FileUpload ref="fileupload" mode="basic" @select="onFileSelect" customUpload accept="audio/*,video/*"     />
-    <Button v-if="localFile!=null " :label="t('startMediaPlayer')" @click="localFileChange" severity="secondary" />
+    <UFileUpload
+        v-model="localFile"
+        accept="audio/*,video/*"
+        :multiple="false"
+        variant="button"
+        :label="t('yourDevice')"
+        @change="onFileSelect"
+    />
+    <UButton v-if="localFile!=null " :label="t('startMediaPlayer')" @click="localFileChange" color="neutral" />
   </div>
   <div v-else>
-    <Button @click="closeMediaFile" :label="t('stopMediaPlayer')" severity="warn" />
+    <UButton @click="closeMediaFile" :label="t('stopMediaPlayer')" color="warning" />
   </div>
 
 </template>
@@ -20,13 +27,12 @@ import { rtcRoom } from 'src/room/webrtc/rtcRoom.ts';
 const t = useLocalStore().get;
 const playerStore = usePlayerStore();
 const us = useUsersStore();
-const localFile = ref(null)
+const localFile = ref<File | null>(null)
 const submit = async () => {
   console.log(playerStore.tmpUrl);
   videoPlayer.publishBtnClick();
 };
 function onFileSelect(event:any) {
-  localFile.value = event.files[0];
   console.log(localFile.value);
   // const reader = new FileReader();
   //

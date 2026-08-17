@@ -11,22 +11,38 @@
       <p>pdf : PDF</p>
       <p></p>
     </div>
-    <FileUpload name="file" :url="url" @upload="onAdvancedUpload($event)" :multiple="false"
-                @before-send="beforeSend"
-                accept=".PDF, .DOCX, .DOC, .DOT, .ODT, .FODT, .RTF, .TXT, .PPTX, .PPT, .PPS, .POT, .ODP, .FODP, .XLSX, .ODS, .FODS"
-                :maxFileSize="useSettingsStore().clientConfig.maxOfficeUploadFileSize * 1024 * 1024">
-      <template #empty>
-        <span>Drag and drop files to here to upload.</span>
-      </template>
-    </FileUpload>
+
+    <UFileUpload
+        v-model="file"
+        name="file"
+        accept=".PDF, .DOCX, .DOC, .DOT, .ODT, .FODT, .RTF, .TXT, .PPTX, .PPT, .PPS, .POT, .ODP, .FODP, .XLSX, .ODS, .FODS"
+        :multiple="false"
+        label="Drag and drop files to here to upload."
+        class="w-full min-h-40"
+    />
+
+    <UProgress v-if="uploading" v-model="progress" class="mt-3" />
+
+    <div class="mt-3 flex justify-center">
+      <UButton
+          color="neutral"
+          :label="t('upload')"
+          :icon="piIcon('cloud-upload')"
+          :disabled="!file || uploading"
+          :loading="uploading"
+          @click="startUpload"
+      />
+    </div>
   </div>
 </template>
 <script setup lang="ts">
+import {useToast} from "@nuxt/ui/composables/useToast";
 import {useUsersStore} from 'src/room/users/usersStore';
 import appData from 'src/plugins/appData';
 import {useLocalStore} from 'src/stores/localStore';
 import {useSettingsStore} from 'src/room/settings/settingsStore';
 import { onMounted, ref } from 'vue';
+import { piIcon } from 'src/ui/icons';
 
 const url = ref(appData.host + '/api/uploadOffice')
 const us = useUsersStore();
@@ -34,22 +50,58 @@ const t = useLocalStore().get;
 
 let accepted=".jpg, .pdf, .png, .jpeg "
 
-import { useToast } from "primevue/usetoast";
 const toast = useToast();
 
-function beforeSend(event: any) {
-  console.log(event);
-  let xhr=event.xhr;
+const file = ref<File | null>(null);
+const uploading = ref(false);
+const progress = ref(0);
+
+function startUpload() {
+  const f = file.value;
+  if (!f) return;
+
+  const maxSize = useSettingsStore().clientConfig.maxOfficeUploadFileSize * 1024 * 1024;
+  if (maxSize > 0 && f.size > maxSize) {
+    onRejected(f);
+    return;
+  }
+
+  uploading.value = true;
+  progress.value = 0;
+
+  const formData = new FormData();
+  formData.append('file', f);
+  formData.append('meetid', useSettingsStore().meetID.toString());
+  formData.append('from', useUsersStore().me.id);
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', url.value, true);
   xhr.setRequestHeader('Access-Control-Allow-Origin', '*');
-  let formData=event.formData;
-  formData.append('meetid',useSettingsStore().meetID.toString());
-  formData.append('from',useUsersStore().me.id);
-  console.log(formData);
-  console.log(xhr);
+
+  xhr.upload.onprogress = (e) => {
+    if (e.lengthComputable) progress.value = Math.round((e.loaded / e.total) * 100);
+  };
+
+  xhr.onload = () => {
+    uploading.value = false;
+    if (xhr.status >= 200 && xhr.status < 300) {
+      file.value = null;
+      onAdvancedUpload();
+    } else {
+      toast.add({ title: 'Error', description: 'Office file upload failed', color: 'error' });
+    }
+  };
+
+  xhr.onerror = () => {
+    uploading.value = false;
+    toast.add({ title: 'Error', description: 'Office file upload failed', color: 'error' });
+  };
+
+  xhr.send(formData);
 }
 
-const onAdvancedUpload = (event: Event) => {
-  toast.add({ severity: 'info', summary: 'Success', detail: 'Office File Uploaded', life: 3000 });
+const onAdvancedUpload = () => {
+  toast.add({ title: 'Success', description: 'Office File Uploaded', color: 'info' });
 };
 
 function uploaded() {
@@ -68,12 +120,7 @@ onMounted(()=>{
   console.log(url.value)
 })
 function onRejected(rejectedEntries: any) {
-  // Notify plugin needs to be installed
-  // https://v2.quasar.dev/quasar-plugins/notify#Installation
-  // $q.notify({
-  //     type: 'negative',
-  //     message: 'max file size or file type error'
-  // })
+  toast.add({ title: 'Error', description: 'max file size or file type error', color: 'error' });
 }
 </script>
 

@@ -2,10 +2,7 @@
     <div v-if="store.model.IsActive" style="margin: 15px">
         <h6 style="margin: 20px;font-size: 18px">{{ t('currentlyRecording') }}</h6>
 
-      <Button   :disabled="btnDisable" size="small"    class="w-full"  @click="stopRecord"
-                :label="t('stopRecording')">
-        <i v-if="submitting" class="pi pi-spin pi-spinner" style="font-size: 1rem"></i>
-      </Button>
+      <UButton :disabled="btnDisable" :loading="submitting" size="sm" @click="stopRecord" :label="t('stopRecording')" class="w-full" />
         <div v-if="sendMessage!=''" style="padding-top: 15px" >
             {{sendMessage}}
         </div>
@@ -13,33 +10,21 @@
     <div v-else style="margin: 15px">
 
         <div class="card flex justify-center">
-          <div class="flex flex-wrap gap-4">
-            <div class="flex items-center gap-2">
-              <RadioButton v-model="selected" inputId="ingredient1" name="pizza" value="record" />
-              <label for="ingredient1">{{t('record')}}</label>
-            </div>
-            <div class="flex items-center gap-2">
-              <RadioButton v-model="selected" inputId="ingredient2" name="pizza" value="stream" />
-              <label for="ingredient2">{{t('stream')}}</label>
-            </div>
-            <div class="flex items-center gap-2">
-              <RadioButton v-model="selected" inputId="ingredient3" name="pizza" value="both" />
-              <label for="ingredient3">{{t('recordAndStream')}}</label>
-            </div>
-
-          </div>
+          <URadioGroup
+              v-model="selected"
+              orientation="horizontal"
+              :items="recordTypeItems"
+              class="flex flex-wrap gap-4"
+          />
         </div>
 
         <div v-if="selected!='record'" style="margin-top: 10px">
           <label  >{{ t('enterStreamUrl') }}</label>
-          <InputText type="text" v-model="store.tmpStreamUrl" size="small" fluid />
+          <UInput type="text" v-model="store.tmpStreamUrl" size="sm" />
         </div>
         <div style="margin-top: 25px">
 
-          <Button   :disabled="btnDisable" size="small" severity="secondary"   class="w-full"  @click="sendForm"
-                    :label="t('startRecording')">
-            <i v-if="submitting" class="pi pi-spin pi-spinner" style="font-size: 1rem"></i>
-          </Button>
+          <UButton :disabled="btnDisable" :loading="submitting" size="sm" color="neutral" @click="sendForm" :label="t('startRecording')" class="w-full" />
             <div v-if="sendMessage!=''" style="padding-top: 15px" >
                 {{sendMessage}}
             </div>
@@ -65,6 +50,12 @@ const store = useRecordStore()
 const t = useLocalStore().get;
 const selected = ref('record')
 const sendMessage=ref("")
+
+const recordTypeItems = [
+  {label: t('record'), value: 'record'},
+  {label: t('stream'), value: 'stream'},
+  {label: t('recordAndStream'), value: 'both'},
+]
 
 
 function stopRecord() {

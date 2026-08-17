@@ -9,8 +9,9 @@ initApp.init()
 </script>
 
 <template>
-<!--  <Toast/>-->
-  <basic-toast></basic-toast>
-<!--<base-page />-->
-  <router-view></router-view>
+  <UApp>
+    <basic-toast></basic-toast>
+    <!--<base-page />-->
+    <router-view></router-view>
+  </UApp>
 </template>

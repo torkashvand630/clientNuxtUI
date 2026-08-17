@@ -1,7 +1,9 @@
 import type {PodInstance, PodZone} from "@/room/types/pod.ts";
-import User from "@primeicons/vue/user";
-import CreditCard from "@primeicons/vue/credit-card";
-import Blank from "@primeicons/vue/blank";
+import { piIcon } from "@/ui/icons";
+
+const User = piIcon('user');
+const CreditCard = piIcon('credit-card');
+const Blank = piIcon('blank');
 
 const podsMenu ={
     getMenu(pod : PodInstance , zone : PodZone){

@@ -16,16 +16,22 @@ const localStore = useLocalStore()
 </script>
 
 <template>
-  <Drawer v-model:visible="setStore.rDrawer" :header="setStore.title" :position="localStore.isRtl ? 'left' : 'right'"
-          style="width: 520px; max-width: 100%">
-    <user-manager v-if="setStore.activeTab=='userManager'"/>
-    <file v-if="setStore.activeTab=='file'"/>
-    <office-file v-if="setStore.activeTab=='office'"/>
-    <player-component v-if="setStore.activeTab=='player' " />
-    <control-vue v-if="setStore.activeTab=='control' " />
-    <rtc-config v-if="setStore.activeTab=='rtcConfig' " />
-    <record v-if="setStore.activeTab=='record' " />
-  </Drawer>
+  <USlideover
+      v-model:open="setStore.rDrawer"
+      :title="setStore.title"
+      :side="localStore.isRtl ? 'left' : 'right'"
+      :ui="{ content: 'w-[520px] max-w-full' }"
+  >
+    <template #body>
+      <user-manager v-if="setStore.activeTab=='userManager'"/>
+      <file v-if="setStore.activeTab=='file'"/>
+      <office-file v-if="setStore.activeTab=='office'"/>
+      <player-component v-if="setStore.activeTab=='player' " />
+      <control-vue v-if="setStore.activeTab=='control' " />
+      <rtc-config v-if="setStore.activeTab=='rtcConfig' " />
+      <record v-if="setStore.activeTab=='record' " />
+    </template>
+  </USlideover>
 </template>
 
 <style scoped>

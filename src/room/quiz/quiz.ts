@@ -30,7 +30,7 @@ const quiz = {
       },220)
 
     }else {
-      qStore.tab={icon: "", value: tab , label: ''}
+      qStore.tab={ value: tab , label: ''}
     }
 
   },

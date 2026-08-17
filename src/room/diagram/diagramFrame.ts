@@ -5,7 +5,7 @@ import {useSettingsStore} from "src/room/settings/settingsStore.ts";
 import {useUsersStore} from "src/room/users/usersStore.ts";
 import {usePanelStore} from "src/room/panelManager/panelStore.ts";
 import {PanelType} from "src/model/messaging_pb.ts";
-import {usePrimeLayout} from "src/stores/usePrimeLayout";
+import {useUiLayout} from "src/stores/useUiLayout";
 import appData from "src/plugins/appData.ts";
 
 const diagramFrame = {
@@ -42,7 +42,7 @@ const diagramFrame = {
 
     },
     sendInfoToIframe() {
-        const {  isDarkMode } = usePrimeLayout();
+        const {  isDarkMode } = useUiLayout();
 
         let info = {
             type:"setInfo",
@@ -94,7 +94,7 @@ const diagramFrame = {
     },
     sendDarkModeToChild(){
         if(usePanelStore().activePanel != PanelType.Diagram) return;
-        const {  isDarkMode } = usePrimeLayout();
+        const {  isDarkMode } = useUiLayout();
         console.log("sendDarkModeToChild()" );
         let info = {
             type:"setDarkMode",

@@ -5,8 +5,8 @@
     </div>
     <div class="rtcUserInfo">
       <div class="rtcUserInfoInto">
-        <Button   variant="text" small :severity="rtcStore.pinLocalMediaFile ? 'info' : '' " icon="pi pi-bookmark" class="!text-xs" @click="pinBtnClick"/>
-        <Button   variant="text" small severity="warn" icon="pi pi-times" class="!mx-1 " @click="close"/>
+        <UButton variant="ghost" small :color="rtcStore.pinLocalMediaFile ? 'info' : '' " :icon="piIcon('bookmark')" @click="pinBtnClick" class="!text-xs" />
+        <UButton variant="ghost" small color="warning" :icon="piIcon('times')" @click="close" class="!mx-1 " />
       </div>
 
     </div>
@@ -14,6 +14,7 @@
 </template>
 
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 import { useRtcStore } from 'src/room/webrtc/rtcStore.ts';
 import {onMounted, onUnmounted, ref} from 'vue';
 import { rtcRoom } from 'src/room/webrtc/rtcRoom.ts';

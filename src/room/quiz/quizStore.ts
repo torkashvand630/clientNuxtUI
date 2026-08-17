@@ -22,7 +22,7 @@ export const useQuizStore = defineStore('quiz', {
       Drawer: false,
       DrawerTitle: 'Quiz',
       activeTab: 'answer',
-      tab: { icon: 'pi pi-sliders-h', value: 'list' , label:'' },
+      tab: { value: 'list' , label:'' },
       createMessage: '',
       userSelectedAnswer: 0,
       answerSendMessage: '',

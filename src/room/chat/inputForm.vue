@@ -1,14 +1,37 @@
 <template>
   <form v-if="!us.me.IsRecorder"  @submit.prevent="submit">
     <div class="boxHeader"   >
-      <IconField class="chatField">
-        <InputText v-if="us.perm.chat" v-model="chatStore.inputText" :placeholder="chatStore.getPlaceHolder"
-                   :class="'chatInput ' + (chatStore.isPrivate ? 'chatInputPrivate' : '') " />
+      <div class="chatField">
+        <UInput
+            v-if="us.perm.chat"
+            v-model="chatStore.inputText"
+            :placeholder="chatStore.getPlaceHolder"
+            :class="'chatInput ' + (chatStore.isPrivate ? 'chatInputPrivate' : '') "
+            :ui="{ base: 'w-full' }"
+        >
+          <template #trailing>
+            <UButton
+                v-if="chatStore.inputText.length > 0"
+                color="neutral"
+                variant="link"
+                size="sm"
+                :icon="piIcon('send')"
+                :class="submitting ? 'animate-spin' : ''"
+                aria-label="send"
+                @click="submit"
+            />
+            <UDropdownMenu
+                v-else-if="chatStore.chanelList.size>0 || (usePanelStore().activePanel==PanelType.Conference && ls.id>3)"
+                :items="menuItems"
+                :content="{ align: 'end', sideOffset: 6 }"
+                @update:open="onMenuOpen"
+            >
+              <UButton color="neutral" variant="link" size="sm" :icon="piIcon('angle-down')" aria-label="chat menu" />
+            </UDropdownMenu>
+          </template>
+        </UInput>
         <span v-else style="display: flex;padding: 10px"  >{{chatStore.getPlaceHolder}}</span>
-        <InputIcon v-if="chatStore.inputText.length > 0" @click="submit"  :class="submitting ? 'pi pi-spin pi-spinner' : 'pi pi-send' "    />
-        <InputIcon v-else-if="chatStore.chanelList.size>0 || (usePanelStore().activePanel==PanelType.Conference && ls.id>3)" class="pi pi-angle-down" @click="MenuToggle" style="cursor: pointer"  />
-        <Menu ref="menu" id="overlay_menu" :model="items" :popup="true" style="margin-top: .7rem" />
-      </IconField>
+      </div>
 
       <pod-menu :pod="pod" :zone="zone" />
     </div>
@@ -16,21 +39,14 @@
 </template>
 
 <script setup lang="ts">
-
+import { piIcon } from "src/ui/icons";
+import { legacyMenuItems, type LegacyMenuItem } from "src/ui/menu";
 import chatService from 'src/room/chat/chatService';
 import { useChatStore } from 'src/room/chat/chatStore';
 import { useLocalStore } from 'src/stores/localStore';
-import { onMounted, onUnmounted  , ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import { useUsersStore } from 'src/room/users/usersStore';
-//import { useQuasar, type VueStyleProp } from 'quasar';
-//import ChatAction from 'src/room/chat/chatAction.vue';
-//import UserMenu from 'src/room/users/userMenu.vue';
-//import { symRoundedMoreHoriz, symRoundedSend } from '@quasar/extras/material-symbols-rounded';
-// import userManager from 'src/room/users/userManager.ts';
-// import ChatItem from 'src/room/chat/chatItem.vue';
-// import {Participant} from "src/model/model_pb.ts";
-// import ChatDropDown from "src/room/chat/chatDropDown.vue";
 import {usePanelStore} from "src/room/panelManager/panelStore.ts";
 import {PanelType} from "src/model/messaging_pb.ts";
 import {useLayoutStore} from "src/room/layout/layoutStore.ts";
@@ -48,15 +64,17 @@ const myRef = ref();
 const chatStore = useChatStore();
 const us = useUsersStore();
 const submitting = ref(false);
-const menu = ref();
-const items = ref();
+const items = ref<LegacyMenuItem[]>([]);
 const ls= useLayoutStore();
+const menuItems = computed(() => legacyMenuItems(items.value));
+
 function forceShowChatPanel() {
   ls.chatForceMobileShow=!ls.chatForceMobileShow;
   ls.sidebarChatShow = false;
   ls.drawer=false;
 }
-async function MenuToggle(event:Event) {
+
+function buildMenu() {
   items.value=[]
   if(usePanelStore().activePanel==PanelType.Conference && ls.id>3){
     items.value.push(
@@ -99,7 +117,7 @@ async function MenuToggle(event:Event) {
 
   if(chatStore.chanelList.size>0){
 
-    let m= {
+    let m: LegacyMenuItem = {
       label: t('send_private_chat'),
       items: []
     }
@@ -111,14 +129,17 @@ async function MenuToggle(event:Event) {
           selectUserForChat(b)
         }
       }
-      // @ts-ignore
-      m.items.push(c);
+      m.items!.push(c);
     })
 
     items.value.push(m)
   }
-  menu.value.toggle(event);
 }
+
+function onMenuOpen(open: boolean) {
+  if (open) buildMenu();
+}
+
 const submit = function() {
   let t = chatStore.inputText;
   if (t.trim() == '') return;
@@ -136,6 +157,10 @@ function selectUserForChat(id: string) {
   chatService.switchPrivate(id)
  // chatService.openChatPanel();
 }
+
+onMounted(() => {
+  buildMenu();
+});
 </script>
 
 
@@ -144,22 +169,16 @@ function selectUserForChat(id: string) {
 .chatInput {
   max-height: 35px;
   width: 100%;
-  border: 1px solid var(--p-surface-100);
+  border: 1px solid var(--ui-color-neutral-100);
   border-radius: 4px!important;
   font-size: 12px!important;
   background: none;
-  /*background-color: var(--p-surface-200);*/
 }
-.p-dark .chatInput {
-  border: 1px solid var(--p-surface-800);
-  /*background-color: var(--p-surface-800);*/
+.dark .chatInput {
+  border: 1px solid var(--ui-color-neutral-800);
 }
-.p-dark.darkness .chatInput {
-  border: 1px solid var(--p-surface-900);
- /* background-color: var(--p-surface-900);*/
-}
-.p-dark.darkness .p-drawer  .chatInput {
-  background-color: var(--p-surface-950);
+.dark.darkness .chatInput {
+  border: 1px solid var(--ui-color-neutral-900);
 }
 .chatField {
   width: 100%;

@@ -2,68 +2,67 @@
   <div>
     <div  v-if="useJoinStore().connectionState.rtcConnected " class="topbar-brand">
 
-      <Button v-if="us.perm.video" text :severity="rtcStore.activeLocalCamera ? '' : 'secondary' "
-              :style="(rtcStore.tmpDisableCamera ? 'pointer-events:none;' : 'pointer-events:all;') + 'padding: 4px' "    @click="cameraClick"   >
+      <UButton v-if="us.perm.video" variant="ghost" :color="rtcStore.activeLocalCamera ? '' : 'secondary' " :style="(rtcStore.tmpDisableCamera ? 'pointer-events:none;' : 'pointer-events:all;') + 'padding: 4px' " @click="cameraClick">
         <icon-camera />
-      </Button>
+      </UButton>
 
-<!--      <Button v-if="us.perm.video" text :severity="rtcStore.activeLocalCamera ? '' : 'secondary' "-->
+<!--      <UButton v-if="us.perm.video" variant="ghost" :color="rtcStore.activeLocalCamera ? '' : 'secondary' " -->
 <!--              style="padding: 4px"  icon="IconMicOff02"  @click="cameraClick"   >-->
 <!--        <IconVideo02 style="color: #3b82f6;width: 24px;height: 24px" />-->
-<!--      </Button>-->
+<!--      </UButton>-->
 
       <div  >
-        <Button text   severity="secondary"  @click="MenuToggle" style="padding: 5px"  >
-          <icon-arrow />
-        </Button>
-        <Menu ref="rtcMenu" id="overlay_menu" :model="items" :popup="true" style="margin-top: .6rem" :class="'BottomBarMenu_'+ ls.topBarInBottom" >
-          <template #end>
+        <UDropdownMenu
+            :items="menuItems"
+            @update:open="onMenuOpen"
+            :content="{ side: ls.topBarInBottom ? 'top' : 'bottom', align: 'start', sideOffset: 6 }"
+            :ui="{ content: 'w-64 max-w-[95vw]' }"
+        >
+          <UButton variant="ghost" color="neutral" style="padding: 5px">
+            <icon-arrow />
+          </UButton>
 
-            <div class="p-menu-separator"    style="display: flex; padding: 10px 10px;">
-              <ToggleSwitch v-model="rtcStore.hideAudioOnlyItem"
-                            @change="hideAudioOnlyItemClick"  style="font-size: 12px" >
-                <template #handle="{ checked }">
-                  <i :class="['!text-xs pi', { 'pi-check': checked, 'pi-times': !checked }]" />
-                </template>
-              </ToggleSwitch>
+          <template #content-bottom>
+            <USeparator />
+            <div style="display: flex; padding: 10px 10px;">
+              <USwitch
+                  v-model="rtcStore.hideAudioOnlyItem"
+                  :checked-icon="CheckIcon"
+                  :unchecked-icon="TimesIcon"
+                  @change="hideAudioOnlyItemClick"
+                  style="font-size: 12px"
+              />
               <span style="padding-inline-start: 10px;margin-bottom: 10px" >Hide participants with no video</span>
             </div>
             <div v-if="appData.config.AllowWebrtcConfig" class="p-2">
-              <Button   severity="secondary" icon="pi pi-sliders-h"  fluid  @click="settingsClick" :label="t('settings')" raised class="!text-xs" />
-
+              <UButton color="neutral" :icon="piIcon('sliders-h')" @click="settingsClick" :label="t('settings')" class="!text-xs" />
             </div>
-
           </template>
-        </Menu>
+        </UDropdownMenu>
       </div>
-      <Button v-if="us.perm.audio" text :severity="rtcStore.activeLocalMic ? '' : 'secondary' "
-              @click="micClick" aria-haspopup="true" class="!px-1.5"
-              :style="(rtcStore.tmpDisableMic ? 'pointer-events:none;' : 'pointer-events:all;') + '' " >
+      <UButton v-if="us.perm.audio" variant="ghost" :color="rtcStore.activeLocalMic ? '' : 'secondary' " @click="micClick" aria-haspopup="true" :style="(rtcStore.tmpDisableMic ? 'pointer-events:none;' : 'pointer-events:all;') + '' " class="!px-1.5">
         <icon-mic/>
-      </Button>
-      <Button v-if="us.perm.screen && appData.screenShareSupport" text
-              :severity="rtcStore.screenSenderId==us.me.id ? '' : 'secondary' "
-              v-tooltip.bottom="{ value: t('desktop_sharing') }"
-              @click="screenShareClick" :style="(rtcStore.tmpDisableScreen ? 'pointer-events:none;' : 'pointer-events:all;') + 'padding: 4px' " >
+      </UButton>
+      <UTooltip v-if="us.perm.screen && appData.screenShareSupport" :text="t('desktop_sharing')"><UButton variant="ghost" :color="rtcStore.screenSenderId==us.me.id ? '' : 'secondary' " @click="screenShareClick" :style="(rtcStore.tmpDisableScreen ? 'pointer-events:none;' : 'pointer-events:all;') + 'padding: 4px' ">
         <icon-screen/>
-      </Button>
+      </UButton></UTooltip>
     </div>
     <div v-else>
-      <Button loading  text severity="danger" raised >
+      <UButton loading variant="ghost" color="error">
         {{ t('connecting') }}
-        <i class="pi pi-spin pi-spinner-dotted" style="font-size: 1rem"></i>
-
-      </Button>
+      </UButton>
     </div>
   </div>
 
 </template>
 
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
+import { legacyMenuItems } from "src/ui/menu";
 import { useRtcStore } from 'src/room/webrtc/rtcStore';
 import { useUsersStore } from 'src/room/users/usersStore';
 import { useSettingsStore } from 'src/room/settings/settingsStore';
-import {onMounted, onUnmounted, ref} from 'vue';
+import {computed, onMounted, onUnmounted, ref} from 'vue';
 import { useLocalStore } from 'src/stores/localStore';
 import { useRtcToolbarStore } from 'src/room/webrtc/rtcToolbarStore.ts';
 import { settings } from './settings.ts';
@@ -76,21 +75,27 @@ import IconCamera from "src/assets/icon/iconCamera.vue";
 import IconArrow from "src/assets/icon/iconArrow.vue";
 import IconMic from "src/assets/icon/iconMic.vue";
 
-import {IconMic02,IconMic01 , IconMicOff02 ,IconVideo02 } from "@iconify-prerendered/vue-hugeicons";
 import {useJoinStore} from "src/room/join/joinStore.ts";
 import {useLayoutStore} from "src/room/layout/layoutStore.ts";
 import {LogoutSquare01Icon} from "@hugeicons/core-free-icons";
 import {HugeiconsIcon} from "@hugeicons/vue";
 
+const CheckIcon = piIcon('check', 12);
+const TimesIcon = piIcon('times', 12);
+
 const rtcStore = useRtcStore();
 const t = useLocalStore().get;
 const us = useUsersStore();
 const rtcTool = useRtcToolbarStore();
-const rtcMenu = ref();
-const items = ref();
+const items = ref<any[]>([]);
+const menuItems = computed(() => legacyMenuItems(items.value));
 const ls=useLayoutStore()
-async function MenuToggle(event:Event) {
-  rtcMenu.value.toggle(event);
+
+function onMenuOpen(value: boolean) {
+  if (value) void buildMenu();
+}
+
+async function buildMenu() {
   await settings.handleDevicesChanged().then();
   items.value=[]
   if(rtcTool.videoInputs.length>0){
@@ -195,11 +200,4 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.pi-spin {
-  animation-delay: -1ms;
-  animation-duration: 2s!important;
-  animation-iteration-count: 2000!important;
-  transition-delay: 0s;
-  transition-duration: 0s;
-}
 </style>

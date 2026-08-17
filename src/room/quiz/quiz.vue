@@ -5,14 +5,14 @@
       <pod-menu :pod="pod" :zone="zone"/>
     </div>
     <div class="boxBody" style="align-items: center">
-      <ScrollPanel style="width: 100%; height:100%">
+      <div class="quizScroll pod-scroll">
         <div class="quizPanel">
           <list v-if="qs.tab && qs.tab.value=='list'"/>
           <create v-else-if="qs.tab &&  qs.tab.value=='create'"/>
           <delete v-else-if="qs.tab &&  qs.tab.value=='delete'"/>
           <item-panel v-else/>
         </div>
-      </ScrollPanel>
+      </div>
     </div>
   </div>
 </template>
@@ -53,6 +53,13 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.quizScroll {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 .quizPanel {
   padding: 10px;
   display: flex;
@@ -64,5 +71,3 @@ onMounted(() => {
   justify-content: space-around;
 }
 </style>
-<script setup lang="ts">
-</script>

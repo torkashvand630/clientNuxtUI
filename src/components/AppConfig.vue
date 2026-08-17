@@ -1,7 +1,7 @@
 <script setup>
-import { usePrimeLayout } from "src/stores/usePrimeLayout.js";
+import { useUiLayout } from "src/stores/useUiLayout.js";
 
-const { primaryColors, surfaces, primary, surface, isDarkMode, updateColors , setDarkMode, setSurface , setPrimary , darkness } = usePrimeLayout();
+const { primaryColors, surfaces, primary, surface, isDarkMode, updateColors , setDarkMode, setSurface , setPrimary , darkness } = useUiLayout();
 
 
 

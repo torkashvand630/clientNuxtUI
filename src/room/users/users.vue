@@ -1,17 +1,16 @@
 <template>
 
   <div class="box">
-    <Menu ref="menu" id="overlay_menu" :model="items" :popup="true"/>
     <div class="boxHeader" v-if="!us.me.IsRecorder" style="padding: 4px">
       <span>{{ t('users') }} ({{ us.users.size }})</span>
-      <Button v-if="us.me.role" text @click="userSettingClick" class="!p-4">
-        <IconSettings02/>
-      </Button>
+      <UButton v-if="us.me.role" variant="ghost" @click="userSettingClick" class="!p-4">
+        <HugeiconsIcon :icon="Settings02Icon" :size="18"/>
+      </UButton>
 
       <pod-menu :pod="pod" :zone="zone" />
     </div>
     <div class="boxBody" style="padding: 5px 0">
-      <ScrollPanel   style="width: 100%; height:100%">
+      <div ref="scrollRef" class="usersScroll pod-scroll" @scroll="onScroll">
         <div style="display: flex;flex-direction: column">
         <div v-for="[a, b] in us.users" :key="a" class="userItem"
          :style=" b.role ? 'order:'+ b.JoinTime : 'order:' + (2  * Number(b.JoinTime )) " >
@@ -22,10 +21,16 @@
                  <icon-hand v-else width="18" height="18" style="color: #3b82f6"/>
             </span>
 
-          <span v-if="us.me.role || us.perm.chat" v-ripple @click="selectItem(b as Participant , $event )"
-                class="userItemDropDownIcon ripple-box">
-              <HugeiconsIcon :icon="MoreHorizontalCircle01Icon" :size="16" class="pc !mt-1 !mx-1"/>
-          </span>
+          <UDropdownMenu
+              v-if="us.me.role || us.perm.chat"
+              :items="menuItems"
+              @update:open="(v: boolean) => v && selectItem(b as Participant)"
+              :ui="{ content: 'w-56' }"
+          >
+            <span class="userItemDropDownIcon ripple-box">
+                <HugeiconsIcon :icon="MoreHorizontalCircle01Icon" :size="16" class="pc !mt-1 !mx-1"/>
+            </span>
+          </UDropdownMenu>
 
 
           <span :class="'userItemName IsRecorder_' + b.IsRecorder ">
@@ -35,10 +40,10 @@
                 <user-reaction-icon :size="16" :reaction="b.reaction" color="orange" />
              </span>
           </span>
-          <div style="height: 15px;">
-            <i v-if="b.permission?.audio" class="userItemPermIcon pi pi-microphone" :id="'userItemMic-'+a"></i>
-            <i v-if="b.permission?.video" class="userItemPermIcon pi pi-video"></i>
-            <i v-if="b.permission?.board" class="userItemPermIcon pi pi-pencil"></i>
+          <div style="height: 15px;" class="flex items-center">
+            <UIcon v-if="b.permission?.audio" :name="micIcon" class="userItemPermIcon" :id="'userItemMic-'+a" />
+            <UIcon v-if="b.permission?.video" :name="videoIcon" class="userItemPermIcon" />
+            <UIcon v-if="b.permission?.board" :name="pencilIcon" class="userItemPermIcon" />
           </div>
 <!--          <span v-if="b.raiseHand" class="!ms-1" >-->
 <!--            <icon-hand  width="18" height="18"  />-->
@@ -47,9 +52,16 @@
         </div>
         </div>
 
-        <ScrollTop target="parent" :threshold="100" icon="pi pi-arrow-up"
-                   :buttonProps="{ severity: '', raised: true, rounded: true }"/>
-      </ScrollPanel>
+        <UButton
+            v-show="showScrollTop"
+            class="usersScrollTop rounded-full"
+            color="neutral"
+            variant="solid"
+            size="sm"
+            :icon="piIcon('arrow-up')"
+            @click="scrollToTop"
+        />
+      </div>
     </div>
   </div>
   <show-permission />
@@ -61,12 +73,13 @@ import userManager from 'src/room/users/userManager.ts';
 import type {Participant} from 'src/model/model_pb';
 import {useUserManagerStore} from 'src/room/users/userManagerStore';
 import {useSettingsStore} from 'src/room/settings/settingsStore';
-import {reactive, ref} from 'vue';
+import {computed, reactive, ref} from 'vue';
+import { piIcon } from "src/ui/icons";
+import { legacyMenuItems } from "src/ui/menu";
 //import PermissionService from 'src/room/users/permissionService';
 import chatService from "src/room/chat/chatService.ts";
 import IconHand from "src/assets/icon/iconHand.vue";
-import {IconSettings02} from "@iconify-prerendered/vue-hugeicons";
-import {MoreHorizontalCircle01Icon, UserIcon, UserSettings02Icon} from "@hugeicons/core-free-icons";
+import {MoreHorizontalCircle01Icon, Settings02Icon, UserIcon, UserSettings02Icon} from "@hugeicons/core-free-icons";
 //import {PanelType} from "src/model/messaging_pb.ts";
 import {HugeiconsIcon} from "@hugeicons/vue";
 import ShowPermission from "src/room/users/showPermission.vue";
@@ -75,6 +88,11 @@ import type {PodInstance, PodZone} from "@/room/types/pod.ts";
 import IconArrow from "@/assets/icon/iconArrow.vue";
 import {useLayoutMStore} from "@/room/stores/layout.store.ts";
 import PodMenu from "@/room/components/podMenu.vue";
+
+const micIcon = piIcon('microphone', 14);
+const videoIcon = piIcon('video', 14);
+const pencilIcon = piIcon('pencil', 14);
+
 const layout = useLayoutMStore();
 //import FilesTable from 'src/room/file/filesTable.vue';
 //import permissionService from 'src/room/users/permissionService';
@@ -90,28 +108,28 @@ console.log(props);
 const us = useUsersStore();
 const managerStore = useUserManagerStore();
 const t = useLocalStore().get;
-const items = ref([
-  {
-    label: 'Options',
-    items: [
-      {
-        label: t('send_private_chat'),
-        icon: 'pi pi-refresh',
-        command: () => {
-          console.log('0')
-        }
-      }
-    ]
-  }
-]);
+const items = ref<any[]>([]);
+const menuItems = computed(() => legacyMenuItems(items.value));
 
-const menu = ref();
+/* ------------- scroll handling (replaces ScrollPanel / ScrollTop) ------------- */
+const scrollRef = ref<HTMLElement | null>(null);
+const showScrollTop = ref(false);
+
+function onScroll() {
+  const el = scrollRef.value;
+  if (!el) return;
+  showScrollTop.value = el.scrollTop > 100;
+}
+
+function scrollToTop() {
+  scrollRef.value?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 const selectItem2 = function (b: Participant) {
   console.log('selectItem2', b);
 }
-const selectItem = function (p: Participant, event: Event) {
+const selectItem = function (p: Participant) {
 
-  //let event=this.event
   console.log(p.name);
   us.selected = p
   //us.targetEl = '#userItem_' + item.id;
@@ -147,8 +165,6 @@ const selectItem = function (p: Participant, event: Event) {
   }
 
   items.value = m
-  menu.value.toggle(event);
-
 }
 
 function openUserModal(activeTab: string) {
@@ -227,11 +243,26 @@ function userSettingClick() {
 }
 
 .userItemDropDownIcon:hover {
-  background-color: var(--p-surface-200);
+  background-color: var(--ui-color-neutral-200);
 }
 
-.p-dark .userItemDropDownIcon:hover {
-  background-color: var(--p-surface-700);
+.dark .userItemDropDownIcon:hover {
+  background-color: var(--ui-color-neutral-700);
+}
+
+.usersScroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.usersScrollTop {
+  position: sticky;
+  bottom: 10px;
+  inset-inline-start: calc(100% - 45px);
+  z-index: 5;
 }
 
 .userItemName {
@@ -244,7 +275,7 @@ function userSettingClick() {
   white-space: nowrap;
   overflow: hidden;
   max-width: 180px;
-  color: var(--p-button-text-secondary-color);
+  color: var(--ui-text-muted);
 }
 
 .userItem {
@@ -256,15 +287,8 @@ function userSettingClick() {
   overflow: hidden;
 }
 
-.userItem .pi {
-  font-variant: all-small-caps;
-}
 .userItemName.IsRecorder_true{
   color: orangered!important;
-}
-
-.pi {
-  font-size: 14px !important;
 }
 
 .userList {

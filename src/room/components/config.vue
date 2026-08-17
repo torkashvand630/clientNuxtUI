@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {useAppConfig} from "@nuxt/ui/runtime/vue/composables/useAppConfig.js";
 import { ref, computed } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { useColorMode } from '@vueuse/core'
@@ -87,13 +88,13 @@ const items3 = computed<DropdownMenuItem[][]>(() => ([[{
 
 const items = ref<DropdownMenuItem[]>([])
 colors.forEach(color => {
-  let c =  {
+  let c = {
     label: color,
     chip: color,
     slot: 'chip',
     checked: appConfig.ui.colors.primary === color,
-    type: 'checkbox',
-    onSelect: (e) => {
+    type: 'checkbox' as const,
+    onSelect: (e: Event) => {
       e.preventDefault()
       appConfig.ui.colors.primary = color
     }
@@ -102,13 +103,13 @@ colors.forEach(color => {
 })
 const items2 = ref<DropdownMenuItem[]>([])
 neutrals.forEach(color => {
-  let c =  {
+  let c = {
     label: color,
     chip: color === 'neutral' ? 'old-neutral' : color,
     slot: 'chip',
-    type: 'checkbox',
+    type: 'checkbox' as const,
     checked: appConfig.ui.colors.neutral === color,
-    onSelect: (e) => {
+    onSelect: (e: Event) => {
       e.preventDefault()
 
       appConfig.ui.colors.neutral = color

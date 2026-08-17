@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {useToast} from "@nuxt/ui/composables/useToast";
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { useChatMStore } from '@/room/stores/chat.store.ts'

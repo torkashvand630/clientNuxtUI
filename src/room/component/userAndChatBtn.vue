@@ -1,24 +1,33 @@
 <template>
-  <Drawer v-model:visible="ls.drawer"   :position="localStore.isRtl ? 'right' : 'left'" style="width: 420px; max-width: 100%">
-    <chats v-if="ls.sidebarChatShow" />
-    <users v-if="ls.sidebarUsersShow" />
-  </Drawer>
+  <USlideover
+      v-model:open="ls.drawer"
+      :side="localStore.isRtl ? 'right' : 'left'"
+      :ui="{ content: 'w-[420px] max-w-full' }"
+  >
+    <template #content>
+      <div class="flex h-full w-full flex-col overflow-hidden p-4">
+        <chats v-if="ls.sidebarChatShow" />
+        <users v-if="ls.sidebarUsersShow" />
+      </div>
+    </template>
+  </USlideover>
   <div class="topbar-brand">
     <div class="iconBadgeItem">
-      <Button text severity="secondary" size="small" rounded  @click="chatIconClick" aria-haspopup="true" style="padding: 3px" >
+      <UButton variant="ghost" color="neutral" size="sm" @click="chatIconClick" aria-haspopup="true" style="padding: 3px" class="rounded-full">
         <icon-chat />
-      </Button>
+      </UButton>
       <span v-if="!ls.chatPanelIsVisible && chatStore.unReadMessage>0" class="iconBadge iconBadgeChat bg-primary">{{ chatStore.unReadMessage }}</span>
     </div>
 
     <div v-if="chatStore.getPrivateChanel.length>0 && false" >
-      <Button text size="small" severity="secondary" icon="pi pi-angle-down" @click="toggle" aria-haspopup="true" aria-controls="overlay_menu" />
-      <Menu ref="menu" id="overlay_menu" :model="items" :popup="true" style="top: 3rem" />
+      <UDropdownMenu :items="menuItems" @update:open="onMenuOpen">
+        <UButton variant="ghost" size="sm" color="neutral" :icon="piIcon('angle-down')" aria-haspopup="true" />
+      </UDropdownMenu>
     </div>
     <div class="iconBadgeItem">
-      <Button text severity="secondary"   @click="usersIconClick" aria-haspopup="true" style="padding: 5px" >
+      <UButton variant="ghost" color="neutral" @click="usersIconClick" aria-haspopup="true" style="padding: 5px">
         <icon-users />
-      </Button>
+      </UButton>
       <span v-if="!ls.userPanelIsVisible"  class="iconBadge iconBadgeUser bg-primary"  >{{ us.users.size }}</span>
     </div>
 
@@ -27,6 +36,7 @@
 
 </template>
 <script setup lang="ts">
+import { piIcon } from "src/ui/icons";
 
 import {useLocalStore} from "src/stores/localStore.ts";
 import {useLayoutStore} from "src/room/layout/layoutStore.ts";
@@ -38,7 +48,8 @@ import {usePanelStore} from "src/room/panelManager/panelStore.ts";
 import {useSettingsStore} from "src/room/settings/settingsStore.ts";
 import chatService from "src/room/chat/chatService.ts";
 import {PanelType} from "src/model/messaging_pb.ts";
-import {ref} from "vue";
+import {computed, ref} from "vue";
+import { legacyMenuItems } from "src/ui/menu";
 
 import IconUsers from "src/assets/icon/iconUsers.vue";
 import IconChat from "src/assets/icon/iconChat.vue";
@@ -103,10 +114,14 @@ function forceShowChatPanel() {
   ls.sidebarChatShow = false;
 }
 
-const menu = ref();
-const items = ref();
+const items = ref<any[]>([]);
+const menuItems = computed(() => legacyMenuItems(items.value));
 
-const toggle = (event:Event) => {
+function onMenuOpen(value: boolean) {
+  if (value) buildMenu();
+}
+
+const buildMenu = () => {
   items.value=[]
   if (chatStore.isPrivate){
     items.value.push(
@@ -148,11 +163,6 @@ const toggle = (event:Event) => {
 
     items.value.push(m)
   }
-
-
-
-
-  menu.value.toggle(event);
 };
 
 </script>

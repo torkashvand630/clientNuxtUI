@@ -23,62 +23,57 @@ const t= useLocalStore().get
 const us = useUsersStore();
 
 
-const menu = ref();
+const open = ref(false);
 
-const toggle = (event:any) => {
-  menu.value.toggle(event);
-};
 const send=(reaction: number)=>{
   userReactionService.send(reaction)
   setTimeout(()=>{
-    menu.value.hide();
+    open.value = false;
   },500)
-
-
 }
 </script>
 
 <template>
-  <Button text  severity="secondary"    @click="toggle" aria-haspopup="true"
-          aria-controls="overlay_menu" class="!p-1"   >
-    <icon-hand :color="us.raiseHandColor=='' ? 'currentColor' : us.raiseHandColor"  />
-  </Button>
-  <Menu ref="menu" id="overlay_menu"   :popup="true" style="margin-top: .3rem" >
-    <template   #start>
+  <UPopover v-model:open="open" :content="{ side: 'bottom', align: 'start', sideOffset: 5 }" :ui="{ content: 'w-auto' }">
+    <UButton variant="ghost" color="neutral" aria-haspopup="true" class="!p-1">
+      <icon-hand :color="us.raiseHandColor=='' ? 'currentColor' : us.raiseHandColor"  />
+    </UButton>
+
+    <template #content>
       <div class="userReactionPanel">
-        <Button text severity="secondary" @click="send(1)">
+        <UButton variant="ghost" color="neutral" @click="send(1)">
           <HugeiconsIcon :icon="SmileIcon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(2)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(2)">
           <HugeiconsIcon :icon="FavouriteIcon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(3)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(3)">
           <HugeiconsIcon :icon="Touch07Icon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(4)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(4)">
           <HugeiconsIcon :icon="ThumbsUpIcon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(5)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(5)">
           <HugeiconsIcon :icon="TulipIcon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(6)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(6)">
           <HugeiconsIcon :icon="Target02Icon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(7)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(7)">
           <HugeiconsIcon :icon="SurpriseIcon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(8)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(8)">
           <HugeiconsIcon :icon="Sad01Icon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(9)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(9)">
           <HugeiconsIcon :icon="HelpSquareIcon"/>
-        </Button>
-        <Button text severity="secondary" @click="send(10)">
+        </UButton>
+        <UButton variant="ghost" color="neutral" @click="send(10)">
           <HugeiconsIcon :icon="Coffee02Icon"/>
-        </Button>
+        </UButton>
       </div>
     </template>
-  </Menu>
+  </UPopover>
 </template>
 
 <style scoped>

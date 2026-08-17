@@ -1,6 +1,7 @@
 <script setup>
-import {usePrimeLayout} from "src/stores/usePrimeLayout.js";
-import {ref} from "vue";
+import {useUiLayout} from "src/stores/useUiLayout.js";
+import {HugeiconsIcon} from "@hugeicons/vue";
+import {ColorsIcon} from "src/ui/icons";
 
 const {
   primaryColors,
@@ -14,20 +15,17 @@ const {
   setPrimary,
   darkness,
   toggleDarkness
-} = usePrimeLayout();
-
-const menu = ref();
-const toggle = (event) => {
-  menu.value.toggle(event);
-};
+} = useUiLayout();
 </script>
 
 <template>
-  <Button text severity="secondary"  icon="pi pi-palette" @click="toggle" aria-haspopup="true"
-          aria-controls="overlay_menu" class="!w-7" />
-  <Menu ref="menu" id="overlay_menu" :popup="true" style="margin-top: .3rem">
-    <template #start>
-      <div class="config-panel">
+  <UPopover :content="{ align: 'end', sideOffset: 4 }">
+    <UButton color="neutral" variant="ghost" class="!w-7" aria-label="theme colors">
+      <HugeiconsIcon :icon="ColorsIcon" :size="16" />
+    </UButton>
+
+    <template #content>
+      <div class="config-panel p-3">
         <div>
           <span class="config-label">Primary</span>
           <div class="config-colors">
@@ -66,16 +64,12 @@ const toggle = (event) => {
             />
           </div>
         </div>
-<!--        <div class="flex items-center gap-2 mt-4">-->
-<!--          <Checkbox v-model="darkness" inputId="darkness" binary  @click="toggleDarkness"   />-->
-<!--          <label for="darkness"> darkness </label>-->
-<!--        </div>-->
         <div class="flex items-center gap-2 mt-4">
           <label for="darkness2"> darkness </label>
-          <ToggleButton v-model="darkness" inputId="darkness2" size="small" class="min-w-16" binary @click="toggleDarkness" onLabel="On" offLabel="Off" />
+          <USwitch id="darkness2" :model-value="darkness" size="sm" @update:model-value="toggleDarkness" />
         </div>
 
       </div>
     </template>
-  </Menu>
+  </UPopover>
 </template>

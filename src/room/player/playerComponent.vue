@@ -6,16 +6,10 @@
     </div>
     <div class="boxBody !p-1" style="align-items: center">
       <div style="max-width: 100%;width: 500px;margin-top: 10px;height: 35px">
-        <SelectButton v-model="tab" :options="options" optionLabel="value" dataKey="value" aria-labelledby="custom"
-                      fluid>
-          <template #option="slotProps">
-            <i :class="slotProps.option.icon"></i>
-            <span>{{ slotProps.option.label }}</span>
-          </template>
-        </SelectButton>
+        <UTabs v-model="tabValue" :items="options" :content="false" class="w-full" />
         <div style="padding-top: 20px; ">
-          <local-player v-if="tab.value=='local' "/>
-          <web-player v-if="tab.value=='web'"/>
+          <local-player v-if="tabValue=='local' "/>
+          <web-player v-if="tabValue=='web'"/>
         </div>
       </div>
     </div>
@@ -27,6 +21,7 @@ import appData from 'src/plugins/appData';
 import {useLocalStore} from 'src/stores/localStore';
 //import {useSettingsStore} from 'src/room/settings/settingsStore';
 import {onMounted, ref, watch} from 'vue';
+import { piIcon } from 'src/ui/icons';
 //import Upload from "src/room/file/upload.vue";
 //import List from "src/room/file/list.vue";
 import LocalPlayer from "src/room/player/localPlayer.vue";
@@ -43,11 +38,11 @@ const url = ref(appData.host + '/api/upload')
 const us = useUsersStore();
 const t = useLocalStore().get;
 
-const tab = ref({icon: 'pi pi-list', value: 'local', label: t('yourDevice')});
+const tabValue = ref('local');
 
 const options = ref([
-  {icon: 'pi pi-list', value: 'local', label: t('yourDevice')},
-  {icon: 'pi pi-cloud-upload', value: 'web', label: t('web')},
+  {icon: piIcon('list'), value: 'local', label: t('yourDevice')},
+  {icon: piIcon('globe'), value: 'web', label: t('web')},
 ]);
 
 onMounted(() => {

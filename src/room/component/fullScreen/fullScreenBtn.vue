@@ -11,9 +11,7 @@ const  t= useLocalStore().get
 </script>
 
 <template>
-  <Button  text  severity="secondary" v-tooltip.bottom="{ value: t('full_screen') }"
-          size="small" style="  padding: 3px"
-           @click="fullscreen.toggle('body')" aria-haspopup="true">
+  <UTooltip :text="t('full_screen')"><UButton variant="ghost" color="neutral" size="sm" style="  padding: 3px" @click="fullscreen.toggle('body')" aria-haspopup="true">
 
     <icon-max />
 <!--    <Icon  v-if="setStore.fullScreen" icon="tabler:face-id-error" width="24" height="24" />-->
@@ -23,7 +21,7 @@ const  t= useLocalStore().get
 <!--      <path-->
 <!--          :d="setStore.fullScreen ? symRoundedFullscreenExit  : symRoundedFullscreen " />-->
 <!--    </svg>-->
-  </Button>
+  </UButton></UTooltip>
 </template>
 
 <style scoped>

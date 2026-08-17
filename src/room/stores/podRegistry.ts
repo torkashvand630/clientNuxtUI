@@ -10,20 +10,22 @@ import { useQaPodStore } from './pods/qa.store.ts';
 import { useChatPodStore } from './pods/chat.store.ts';
 import { useAttendeesPodStore } from './pods/attendees.store.ts';
 import type {PodInstance} from "@/room/types/pod.ts";
-import User from '@primeicons/vue/user';
-import CloudUpload from '@primeicons/vue/cloud-upload';
-import Users from '@primeicons/vue/users';
-import CodeBranch from '@primeicons/vue/code-branch';
-import Video from '@primeicons/vue/video';
-import FileWord from '@primeicons/vue/file-word';
-import Comments from '@primeicons/vue/comments';
-import PenToSquare from '@primeicons/vue/pen-to-square';
-import Question from '@primeicons/vue/question';
-import ShareAlt from '@primeicons/vue/share-alt';
-import PlayCircle from '@primeicons/vue/play-circle';
-import NoteSticky from '@primeicons/vue/note-sticky';
-import ChartBar from '@primeicons/vue/chart-bar';
-import Link from '@primeicons/vue/link';
+import { piIcon } from '@/ui/icons';
+
+const User = piIcon('user');
+const CloudUpload = piIcon('cloud-upload');
+const Users = piIcon('users');
+const CodeBranch = piIcon('code-branch');
+const Video = piIcon('video');
+const FileWord = piIcon('file-word');
+const Comments = piIcon('comments');
+const PenToSquare = piIcon('pen-to-square');
+const Question = piIcon('question');
+const ShareAlt = piIcon('share-alt');
+const PlayCircle = piIcon('play-circle');
+const NoteSticky = piIcon('note-sticky');
+const ChartBar = piIcon('chart-bar');
+const Link = piIcon('link');
 const asApi = (store: unknown): PodStoreApi => store as PodStoreApi;
 
 
@@ -113,7 +115,7 @@ export const podRegistry: Record<PodType, PodMeta> = {
   empty: {
     type: 'empty',
     label: 'empty',
-    icon: 'i-lucide-messages-square',
+    icon: Comments,
     accent: 'text-sky-400',
     ring: 'ring-sky-400/30',
     preferredZone: 'side',
@@ -149,7 +151,7 @@ export const podRegistry: Record<PodType, PodMeta> = {
   screen: {
     type: 'screen',
     label: 'screen',
-    icon: 'i-lucide-messages-square',
+    icon: Comments,
     accent: 'text-sky-400',
     ring: 'ring-sky-400/30',
     preferredZone: 'side',
